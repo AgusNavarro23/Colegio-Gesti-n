@@ -8,6 +8,7 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Plus, Trash2, CheckCircle2, X, Loader2 } from 'lucide-react';
+import { totalLiquidacion } from '@/lib/utils';
 
 interface UserBrief {
   id: string;
@@ -145,7 +146,7 @@ export function ConfirmarAprobacionDialog({ open, onOpenChange, verificacion, on
     setRubroB(verificacion.rubroB || 0);
     setRubroC(verificacion.rubroC || 0);
     setRubroD(verificacion.rubroD || 0);
-    setTotal(verificacion.total_general || 0);
+    setTotal(totalLiquidacion(verificacion.total_general, verificacion.rubroA, verificacion.rubroB, verificacion.rubroC, verificacion.rubroD));
     setObservaciones(verificacion.observaciones || '');
 
     try {
@@ -217,7 +218,7 @@ export function ConfirmarAprobacionDialog({ open, onOpenChange, verificacion, on
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogTitle className="sr-only">Confirmar Aprobacion</DialogTitle>
       <DialogContent className="w-[96vw] max-w-[96vw] sm:max-w-[95vw] lg:max-w-3xl max-h-[90vh] flex flex-col p-0 overflow-hidden bg-white gap-0 [&>button]:hidden">
-        <div className="flex justify-between items-center px-6 py-4 border-b bg-gray-800 flex-none">
+        <div className="flex justify-between items-center px-6 py-4 border-b bg-[#4c4c4e] flex-none">
           <h2 className="text-lg font-semibold text-white flex items-center gap-2">
             <CheckCircle2 className="w-5 h-5" /> Confirmar Aprobacion
           </h2>
@@ -234,12 +235,12 @@ export function ConfirmarAprobacionDialog({ open, onOpenChange, verificacion, on
           <div className="flex-1 overflow-y-auto p-6 space-y-6">
             {/* Identidad */}
             <div>
-              <h3 className="font-semibold text-gray-900 mb-3">Identidad</h3>
+              <h3 className="font-semibold text-foreground mb-3">Identidad</h3>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="space-y-1.5">
                   <Label>Registro</Label>
                   <select
-                    className="flex h-10 w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm shadow-sm focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
+                    className="flex h-10 w-full rounded-md border border-border bg-white px-3 py-2 text-sm shadow-sm focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
                     value={registroId}
                     onChange={(e) => setRegistroId(e.target.value)}
                   >
@@ -256,12 +257,12 @@ export function ConfirmarAprobacionDialog({ open, onOpenChange, verificacion, on
                   <input
                     type="text"
                     placeholder="Buscar escribano..."
-                    className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm mb-1"
+                    className="w-full px-3 py-2 border border-border rounded-md text-sm mb-1"
                     value={escribanoSearch}
                     onChange={(e) => setEscribanoSearch(e.target.value)}
                   />
                   <select
-                    className="flex h-10 w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm shadow-sm focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
+                    className="flex h-10 w-full rounded-md border border-border bg-white px-3 py-2 text-sm shadow-sm focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
                     value={escribanoId}
                     onChange={(e) => setEscribanoId(e.target.value)}
                   >
@@ -286,7 +287,7 @@ export function ConfirmarAprobacionDialog({ open, onOpenChange, verificacion, on
 
             {/* Fechas y Pago */}
             <div>
-              <h3 className="font-semibold text-gray-900 mb-3">Fechas y Pago</h3>
+              <h3 className="font-semibold text-foreground mb-3">Fechas y Pago</h3>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="space-y-1.5">
                   <Label>Fecha Acto</Label>
@@ -320,11 +321,11 @@ export function ConfirmarAprobacionDialog({ open, onOpenChange, verificacion, on
 
             {/* Actos */}
             <div>
-              <h3 className="font-semibold text-gray-900 mb-3">Actos</h3>
+              <h3 className="font-semibold text-foreground mb-3">Actos</h3>
               {actos.length > 0 ? (
                 <div className="border rounded-md overflow-hidden">
                   <Table>
-                    <TableHeader className="bg-gray-100">
+                    <TableHeader className="bg-secondary">
                       <TableRow>
                         <TableHead className="w-1/2">Descripcion</TableHead>
                         <TableHead className="w-1/4 text-right">Monto</TableHead>
@@ -360,7 +361,7 @@ export function ConfirmarAprobacionDialog({ open, onOpenChange, verificacion, on
                   </Table>
                 </div>
               ) : (
-                <p className="text-sm text-gray-500">Sin actos registrados.</p>
+                <p className="text-sm text-ink/70">Sin actos registrados.</p>
               )}
               <Button variant="outline" size="sm" onClick={agregarActo} className="mt-2">
                 <Plus className="w-4 h-4 mr-1" /> Agregar Acto
@@ -369,9 +370,9 @@ export function ConfirmarAprobacionDialog({ open, onOpenChange, verificacion, on
 
             {/* Observaciones */}
             <div>
-              <h3 className="font-semibold text-gray-900 mb-3">Observaciones</h3>
+              <h3 className="font-semibold text-foreground mb-3">Observaciones</h3>
               <textarea
-                className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm shadow-sm focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary min-h-[80px]"
+                className="w-full px-3 py-2 border border-border rounded-md text-sm shadow-sm focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary min-h-[80px]"
                 value={observaciones}
                 onChange={(e) => setObservaciones(e.target.value)}
                 placeholder="Texto extraido del campo Observaciones del formulario DJ"
@@ -380,7 +381,7 @@ export function ConfirmarAprobacionDialog({ open, onOpenChange, verificacion, on
 
             {/* Liquidacion */}
             <div>
-              <h3 className="font-semibold text-gray-900 mb-3">Liquidacion</h3>
+              <h3 className="font-semibold text-foreground mb-3">Liquidacion</h3>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <div className="space-y-1.5">
                   <Label>Arancel TIP</Label>
@@ -411,7 +412,7 @@ export function ConfirmarAprobacionDialog({ open, onOpenChange, verificacion, on
           </div>
         )}
 
-        <div className="flex-none border-t bg-gray-50 px-6 py-4 flex justify-end gap-3">
+        <div className="flex-none border-t bg-muted px-6 py-4 flex justify-end gap-3">
           <Button variant="outline" onClick={() => onOpenChange(false)} disabled={isUpdating}>
             Cancelar
           </Button>

@@ -124,16 +124,16 @@ export function InformesView({ role }: { role: 'ADMIN' | 'EMPLOYEE' }) {
     <DashboardLayout role={role} title="Informes y Estadísticas">
       
       {/* BARRA DE FILTROS */}
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-6 bg-white p-4 rounded-xl border border-gray-200 shadow-sm">
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-6 bg-white p-4 rounded-xl border border-border shadow-sm">
         <div className="flex items-center gap-3 w-full sm:w-auto">
           <div className="bg-primary/10 p-2 rounded-lg"><BarChart3 className="w-5 h-5 text-primary" /></div>
-          <h2 className="text-lg font-bold text-gray-800">Panel de Control General</h2>
+          <h2 className="text-lg font-bold text-foreground">Panel de Control General</h2>
         </div>
         
         <div className="flex flex-col sm:flex-row gap-3 w-full sm:w-auto">
           <div className="w-full sm:w-32">
             <Select value={selectedYear} onValueChange={setSelectedYear}>
-              <SelectTrigger className="bg-gray-50 border-gray-200"><SelectValue placeholder="Año" /></SelectTrigger>
+              <SelectTrigger className="bg-muted border-border"><SelectValue placeholder="Año" /></SelectTrigger>
               <SelectContent>
                 {availableYears.map(y => <SelectItem key={y} value={y}>{y}</SelectItem>)}
               </SelectContent>
@@ -141,7 +141,7 @@ export function InformesView({ role }: { role: 'ADMIN' | 'EMPLOYEE' }) {
           </div>
           <div className="w-full sm:w-40">
             <Select value={selectedMonth} onValueChange={setSelectedMonth}>
-              <SelectTrigger className="bg-gray-50 border-gray-200"><SelectValue placeholder="Mes" /></SelectTrigger>
+              <SelectTrigger className="bg-muted border-border"><SelectValue placeholder="Mes" /></SelectTrigger>
               <SelectContent>
                 <SelectItem value="Todos">Todo el Año</SelectItem>
                 <SelectItem value="1">Enero</SelectItem><SelectItem value="2">Febrero</SelectItem>
@@ -163,23 +163,23 @@ export function InformesView({ role }: { role: 'ADMIN' | 'EMPLOYEE' }) {
           
           {/* KPIs */}
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-            <Card className="border border-gray-100 shadow-sm hover:shadow-md transition-shadow">
+            <Card className="border border-border/50 shadow-sm hover:shadow-md transition-shadow">
               <CardContent className="p-4 sm:p-6">
                 <div className="flex justify-between items-start">
                   <div>
-                    <p className="text-sm font-medium text-gray-500 mb-1">Total Liquidado</p>
-                    <h3 className="text-2xl font-bold text-gray-900">{formatMoney(kpis.totalLiquidado)}</h3>
+                    <p className="text-sm font-medium text-ink/70 mb-1">Total Liquidado</p>
+                    <h3 className="text-2xl font-bold text-foreground">{formatMoney(kpis.totalLiquidado)}</h3>
                   </div>
                   <div className="bg-primary/10 p-3 rounded-full"><DollarSign className="w-5 h-5 text-primary" /></div>
                 </div>
               </CardContent>
             </Card>
             
-            <Card className="border border-gray-100 shadow-sm hover:shadow-md transition-shadow">
+            <Card className="border border-border/50 shadow-sm hover:shadow-md transition-shadow">
               <CardContent className="p-4 sm:p-6">
                 <div className="flex justify-between items-start">
                   <div>
-                    <p className="text-sm font-medium text-gray-500 mb-1">Total Recaudado (Pagado)</p>
+                    <p className="text-sm font-medium text-ink/70 mb-1">Total Recaudado (Pagado)</p>
                     <h3 className="text-2xl font-bold text-green-600">{formatMoney(kpis.totalPagado)}</h3>
                   </div>
                   <div className="bg-green-100 p-3 rounded-full"><CheckCircle2 className="w-5 h-5 text-green-600" /></div>
@@ -187,11 +187,11 @@ export function InformesView({ role }: { role: 'ADMIN' | 'EMPLOYEE' }) {
               </CardContent>
             </Card>
 
-            <Card className="border border-gray-100 shadow-sm hover:shadow-md transition-shadow">
+            <Card className="border border-border/50 shadow-sm hover:shadow-md transition-shadow">
               <CardContent className="p-4 sm:p-6">
                 <div className="flex justify-between items-start">
                   <div>
-                    <p className="text-sm font-medium text-gray-500 mb-1">Pendiente de Cobro</p>
+                    <p className="text-sm font-medium text-ink/70 mb-1">Pendiente de Cobro</p>
                     <h3 className="text-2xl font-bold text-orange-500">{formatMoney(kpis.totalPendiente)}</h3>
                   </div>
                   <div className="bg-orange-100 p-3 rounded-full"><AlertCircle className="w-5 h-5 text-orange-600" /></div>
@@ -199,14 +199,14 @@ export function InformesView({ role }: { role: 'ADMIN' | 'EMPLOYEE' }) {
               </CardContent>
             </Card>
 
-            <Card className="border border-gray-100 shadow-sm hover:shadow-md transition-shadow">
+            <Card className="border border-border/50 shadow-sm hover:shadow-md transition-shadow">
               <CardContent className="p-4 sm:p-6">
                 <div className="flex justify-between items-start">
                   <div>
-                    <p className="text-sm font-medium text-gray-500 mb-1">Declaraciones Emitidas</p>
-                    <h3 className="text-2xl font-bold text-gray-900">{kpis.totalDjs}</h3>
+                    <p className="text-sm font-medium text-ink/70 mb-1">Declaraciones Emitidas</p>
+                    <h3 className="text-2xl font-bold text-foreground">{kpis.totalDjs}</h3>
                   </div>
-                  <div className="bg-blue-100 p-3 rounded-full"><FileText className="w-5 h-5 text-blue-600" /></div>
+                  <div className="bg-wine/10 p-3 rounded-full"><FileText className="w-5 h-5 text-wine" /></div>
                 </div>
               </CardContent>
             </Card>
@@ -216,18 +216,18 @@ export function InformesView({ role }: { role: 'ADMIN' | 'EMPLOYEE' }) {
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
             
             {/* Gráfico de Barras: Evolución */}
-            <Card className="lg:col-span-2 border border-gray-100 shadow-sm">
+            <Card className="lg:col-span-2 border border-border/50 shadow-sm">
               <CardHeader>
-                <CardTitle className="text-gray-800">Evolución de Ingresos</CardTitle>
+                <CardTitle className="text-foreground">Evolución de Ingresos</CardTitle>
                 <CardDescription>Comparativa del total liquidado por mes en {selectedYear}</CardDescription>
               </CardHeader>
               <CardContent>
                 <div className="h-[300px] w-full">
                   <ResponsiveContainer width="100%" height="100%">
                     <BarChart data={monthlyData} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
-                      <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#eee" />
-                      <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{fill: '#666', fontSize: 12}} dy={10} />
-                      <YAxis axisLine={false} tickLine={false} tick={{fill: '#666', fontSize: 12}} tickFormatter={(value) => `$${value/1000}k`} />
+                      <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e5e5e6" />
+                      <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{fill: '#4c4c4e', fontSize: 12}} dy={10} />
+                      <YAxis axisLine={false} tickLine={false} tick={{fill: '#4c4c4e', fontSize: 12}} tickFormatter={(value) => `$${value/1000}k`} />
                       <RechartsTooltip 
                         formatter={(value: number | undefined) => formatMoney(value || 0)}
                         cursor={{fill: 'transparent'}}
@@ -242,9 +242,9 @@ export function InformesView({ role }: { role: 'ADMIN' | 'EMPLOYEE' }) {
             </Card>
 
             {/* Gráfico Circular: Estado de Pagos */}
-            <Card className="border border-gray-100 shadow-sm">
+            <Card className="border border-border/50 shadow-sm">
               <CardHeader>
-                <CardTitle className="text-gray-800">Estado de DJ</CardTitle>
+                <CardTitle className="text-foreground">Estado de DJ</CardTitle>
                 <CardDescription>Proporción de declaraciones pagadas</CardDescription>
               </CardHeader>
               <CardContent className="flex flex-col items-center justify-center">
@@ -262,10 +262,10 @@ export function InformesView({ role }: { role: 'ADMIN' | 'EMPLOYEE' }) {
                   </ResponsiveContainer>
                 </div>
                 <div className="mt-4 text-center">
-                  <span className="text-3xl font-bold text-gray-900">
+                  <span className="text-3xl font-bold text-foreground">
                     {kpis.totalDjs > 0 ? Math.round((kpis.cantidadPagadas / kpis.totalDjs) * 100) : 0}%
                   </span>
-                  <p className="text-sm text-gray-500">Tasa de cobro</p>
+                  <p className="text-sm text-ink/70">Tasa de cobro</p>
                 </div>
               </CardContent>
             </Card>
@@ -275,28 +275,28 @@ export function InformesView({ role }: { role: 'ADMIN' | 'EMPLOYEE' }) {
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             
             {/* Top Registros */}
-            <Card className="border border-gray-100 shadow-sm">
+            <Card className="border border-border/50 shadow-sm">
               <CardHeader>
-                <CardTitle className="text-gray-800 flex items-center gap-2"><Building2 className="w-5 h-5 text-primary"/> Ranking Registros (Top 5)</CardTitle>
+                <CardTitle className="text-foreground flex items-center gap-2"><Building2 className="w-5 h-5 text-primary"/> Ranking Registros (Top 5)</CardTitle>
                 <CardDescription>Registros con mayor monto liquidado</CardDescription>
               </CardHeader>
               <CardContent>
                 <div className="space-y-4">
                   {topRegistros.length === 0 ? (
-                    <p className="text-center text-gray-500 py-4">No hay datos en este período</p>
+                    <p className="text-center text-ink/70 py-4">No hay datos en este período</p>
                   ) : (
                     topRegistros.map((reg: any, index: number) => (
-                      <div key={reg.id} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                      <div key={reg.id} className="flex items-center justify-between p-3 bg-muted rounded-lg">
                         <div className="flex items-center gap-3">
-                          <div className={`w-8 h-8 rounded-full flex items-center justify-center font-bold text-sm ${index === 0 ? 'bg-yellow-100 text-yellow-700' : 'bg-gray-200 text-gray-600'}`}>
+                          <div className={`w-8 h-8 rounded-full flex items-center justify-center font-bold text-sm ${index === 0 ? 'bg-yellow-100 text-yellow-700' : 'bg-ash/30 text-ink'}`}>
                             #{index + 1}
                           </div>
                           <div>
-                            <p className="font-semibold text-gray-900">Registro {reg.id}</p>
-                            <p className="text-xs text-gray-500">{reg.count} declaraciones</p>
+                            <p className="font-semibold text-foreground">Registro {reg.id}</p>
+                            <p className="text-xs text-ink/70">{reg.count} declaraciones</p>
                           </div>
                         </div>
-                        <div className="font-bold text-gray-900">{formatMoney(reg.total)}</div>
+                        <div className="font-bold text-foreground">{formatMoney(reg.total)}</div>
                       </div>
                     ))
                   )}
@@ -305,9 +305,9 @@ export function InformesView({ role }: { role: 'ADMIN' | 'EMPLOYEE' }) {
             </Card>
 
             {/* Desglose por Rubros */}
-            <Card className="border border-gray-100 shadow-sm">
+            <Card className="border border-border/50 shadow-sm">
               <CardHeader>
-                <CardTitle className="text-gray-800 flex items-center gap-2"><TrendingUp className="w-5 h-5 text-primary"/> Composición de Recaudación</CardTitle>
+                <CardTitle className="text-foreground flex items-center gap-2"><TrendingUp className="w-5 h-5 text-primary"/> Composición de Recaudación</CardTitle>
                 <CardDescription>Totales segmentados por rubro</CardDescription>
               </CardHeader>
               <CardContent>
@@ -315,10 +315,10 @@ export function InformesView({ role }: { role: 'ADMIN' | 'EMPLOYEE' }) {
                   {rubrosData.map((rubro, index) => (
                     <div key={index}>
                       <div className="flex justify-between text-sm mb-1">
-                        <span className="font-medium text-gray-700">{rubro.name}</span>
-                        <span className="font-bold text-gray-900">{formatMoney(rubro.value)}</span>
+                        <span className="font-medium text-ink">{rubro.name}</span>
+                        <span className="font-bold text-foreground">{formatMoney(rubro.value)}</span>
                       </div>
-                      <div className="w-full bg-gray-100 rounded-full h-2.5">
+                      <div className="w-full bg-secondary rounded-full h-2.5">
                         <div 
                           className="bg-primary h-2.5 rounded-full" 
                           style={{ width: `${kpis.totalLiquidado > 0 ? (rubro.value / kpis.totalLiquidado) * 100 : 0}%` }}
@@ -326,9 +326,9 @@ export function InformesView({ role }: { role: 'ADMIN' | 'EMPLOYEE' }) {
                       </div>
                     </div>
                   ))}
-                  <div className="pt-4 mt-4 border-t border-gray-100">
+                  <div className="pt-4 mt-4 border-t border-border/50">
                     <div className="flex justify-between items-center">
-                      <span className="font-bold text-gray-800 uppercase tracking-wider text-sm">TOTAL LIQUIDADO</span>
+                      <span className="font-bold text-foreground uppercase tracking-wider text-sm">TOTAL LIQUIDADO</span>
                       <span className="text-xl font-black text-primary">{formatMoney(kpis.totalLiquidado)}</span>
                     </div>
                   </div>

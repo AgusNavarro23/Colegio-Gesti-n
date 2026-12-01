@@ -14,6 +14,7 @@ import { Badge } from '@/components/ui/badge';
 import { PaginationControls } from '@/components/dashboard/shared/pagination-controls';
 import Swal from 'sweetalert2';
 import { Search, Plus, Edit, Trash2, Loader2, RefreshCcw, CheckCircle2, UploadCloud, FileText, Printer, Eye, AlertCircle, X, Building2, Calculator, Info } from 'lucide-react';
+import { totalLiquidacion } from '@/lib/utils';
 import * as XLSX from 'xlsx';
 
 export function EscribanosView({ role }: { role: 'ADMIN' | 'EMPLOYEE' }) {
@@ -252,22 +253,22 @@ export function EscribanosView({ role }: { role: 'ADMIN' | 'EMPLOYEE' }) {
         <head>
           <title>Liquidación de Intereses - ${interestEntity.nombre}</title>
           <style>
-            body { font-family: Arial, sans-serif; padding: 20px; color: #333; line-height: 1.5; }
-            .header { border-bottom: 2px solid #ea580c; padding-bottom: 10px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: flex-end; }
-            .header h1 { margin: 0; color: #ea580c; font-size: 24px; }
-            .escribano-info { background: #fff7ed; padding: 20px; border-radius: 8px; margin-bottom: 20px; border: 1px solid #ffedd5; }
-            .escribano-info h3 { margin-top: 0; color: #9a3412; font-size: 18px; margin-bottom: 15px; border-bottom: 1px solid #fdba74; padding-bottom: 8px;}
+            body { font-family: Arial, sans-serif; padding: 20px; color: #4c4c4e; line-height: 1.5; }
+            .header { border-bottom: 2px solid #771f3f; padding-bottom: 10px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: flex-end; }
+            .header h1 { margin: 0; color: #771f3f; font-size: 24px; }
+            .escribano-info { background: #f9f1f4; padding: 20px; border-radius: 8px; margin-bottom: 20px; border: 1px solid #d9b3c0; }
+            .escribano-info h3 { margin-top: 0; color: #771f3f; font-size: 18px; margin-bottom: 15px; border-bottom: 1px solid #d9b3c0; padding-bottom: 8px;}
             .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
             table { width: 100%; border-collapse: collapse; margin-bottom: 25px; font-size: 14px; }
-            th, td { border: 1px solid #e5e7eb; padding: 12px; text-align: left; }
-            th { background-color: #f3f4f6; font-weight: bold; color: #374151; }
+            th, td { border: 1px solid #d6d6d7; padding: 12px; text-align: left; }
+            th { background-color: #f2f2f3; font-weight: bold; color: #4c4c4e; }
             .text-right { text-align: right; }
             .text-center { text-align: center; }
             .font-bold { font-weight: bold; }
-            .text-orange-600 { color: #ea580c; }
-            .summary { width: 350px; float: right; background: #f8fafc; border: 1px solid #e5e7eb; padding: 20px; border-radius: 8px; }
+            .text-orange-600 { color: #771f3f; }
+            .summary { width: 350px; float: right; background: #f9f1f4; border: 1px solid #d9b3c0; padding: 20px; border-radius: 8px; }
             .summary-row { display: flex; justify-content: space-between; margin-bottom: 10px; font-size: 15px; }
-            .summary-total { font-size: 20px; font-weight: bold; border-top: 2px solid #ea580c; padding-top: 15px; margin-top: 15px; color: #ea580c; }
+            .summary-total { font-size: 20px; font-weight: bold; border-top: 2px solid #771f3f; padding-top: 15px; margin-top: 15px; color: #771f3f; }
             .clear { clear: both; }
           </style>
         </head>
@@ -275,7 +276,7 @@ export function EscribanosView({ role }: { role: 'ADMIN' | 'EMPLOYEE' }) {
           <div class="header">
             <div>
               <h1>Liquidación de Intereses por Mora</h1>
-              <p style="margin: 5px 0 0 0; color: #6b7280;">Emisión del reporte de deuda</p>
+              <p style="margin: 5px 0 0 0; color: #4c4c4e;">Emisión del reporte de deuda</p>
             </div>
             <div style="text-align: right;">
               <p style="margin: 0;">Fecha cálculo: <strong>${new Date(interestDate + 'T00:00:00').toLocaleDateString('es-AR')}</strong></p>
@@ -293,7 +294,7 @@ export function EscribanosView({ role }: { role: 'ADMIN' | 'EMPLOYEE' }) {
             </div>
           </div>
 
-          <h3 style="margin-bottom: 10px; color: #374151;">Detalle de Declaraciones</h3>
+          <h3 style="margin-bottom: 10px; color: #4c4c4e;">Detalle de Declaraciones</h3>
           <table>
             <thead>
               <tr>
@@ -310,9 +311,9 @@ export function EscribanosView({ role }: { role: 'ADMIN' | 'EMPLOYEE' }) {
           </table>
 
           <div class="summary">
-            <h3 style="margin-top: 0; margin-bottom: 15px; color: #374151;">Resumen de Liquidación</h3>
-            <div class="summary-row"><span style="color: #6b7280;">Declaraciones procesadas:</span> <strong>${selectedDjsList.length}</strong></div>
-            <div class="summary-row"><span style="color: #6b7280;">Total Base Calculado:</span> <strong>${formatMoney(totalBase)}</strong></div>
+            <h3 style="margin-top: 0; margin-bottom: 15px; color: #4c4c4e;">Resumen de Liquidación</h3>
+            <div class="summary-row"><span style="color: #4c4c4e;">Declaraciones procesadas:</span> <strong>${selectedDjsList.length}</strong></div>
+            <div class="summary-row"><span style="color: #4c4c4e;">Total Base Calculado:</span> <strong>${formatMoney(totalBase)}</strong></div>
             <div class="summary-row summary-total"><span>Total Intereses a Pagar:</span> <span>${formatMoney(totalIntereses)}</span></div>
           </div>
           <div class="clear"></div>
@@ -342,18 +343,18 @@ export function EscribanosView({ role }: { role: 'ADMIN' | 'EMPLOYEE' }) {
         <head>
           <title>Informe de Declaraciones - ${entityName}</title>
           <style>
-            body { font-family: Arial, sans-serif; padding: 20px; color: #333; }
-            h2 { border-bottom: 2px solid #ccc; padding-bottom: 10px; margin-bottom: 20px; }
+            body { font-family: Arial, sans-serif; padding: 20px; color: #4c4c4e; }
+            h2 { border-bottom: 2px solid #771f3f; padding-bottom: 10px; margin-bottom: 20px; }
             table { width: 100%; border-collapse: collapse; margin-bottom: 20px; }
-            th, td { border: 1px solid #ddd; padding: 10px; text-align: left; font-size: 14px; }
-            th { background-color: #f4f4f4; font-weight: bold; }
+            th, td { border: 1px solid #d6d6d7; padding: 10px; text-align: left; font-size: 14px; }
+            th { background-color: #f2f2f3; font-weight: bold; }
             .text-right { text-align: right; }
             .missing-box { padding: 15px; background-color: #fff3cd; border: 1px solid #ffeeba; border-radius: 5px; color: #856404; font-weight: bold; margin-top: 20px; }
             .no-print { display: none; }
           </style>
         </head>
         <body>
-          <h2>Informe de Declaraciones Juradas<br><small style="color:#666; font-size: 16px;">${entityName}</small></h2>
+          <h2>Informe de Declaraciones Juradas<br><small style="color:#4c4c4e; font-size: 16px;">${entityName}</small></h2>
           ${printContent.innerHTML}
         </body>
       </html>
@@ -484,10 +485,10 @@ export function EscribanosView({ role }: { role: 'ADMIN' | 'EMPLOYEE' }) {
   return (
     <DashboardLayout role={role} title="Gestión de Escribanos">
       <Card className="border-0 shadow-sm flex flex-col min-h-[60vh] lg:h-[calc(100vh-12rem)]">
-        <CardHeader className="px-4 sm:px-6 py-4 border-b border-gray-100 flex-none">
+        <CardHeader className="px-4 sm:px-6 py-4 border-b border-border/50 flex-none">
           <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
             <div className="relative w-full sm:w-72">
-              <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-gray-500" />
+              <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-ink/70" />
               <Input placeholder="Buscar por nombre o matrícula..." className="pl-9 focus-visible:ring-primary" value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} />
             </div>
             <div className="flex flex-wrap gap-2 w-full sm:w-auto">
@@ -504,7 +505,7 @@ export function EscribanosView({ role }: { role: 'ADMIN' | 'EMPLOYEE' }) {
           ) : (
             <div className="overflow-x-auto">
               <Table>
-                  <TableHeader className="bg-gray-50/50">
+                  <TableHeader className="bg-muted/50">
                   <TableRow>
                       <TableHead>Nombre</TableHead>
                       <TableHead>Matrícula</TableHead>
@@ -517,14 +518,14 @@ export function EscribanosView({ role }: { role: 'ADMIN' | 'EMPLOYEE' }) {
                   </TableHeader>
                   <TableBody>
                   {currentEscribanos.map(item => (
-                      <TableRow key={item.id} className="hover:bg-gray-50">
+                      <TableRow key={item.id} className="hover:bg-muted">
                       <TableCell className="font-medium">{item.nombre}</TableCell>
                       <TableCell>{item.matricula}</TableCell>
-                      <TableCell>{item.registro ? <Badge variant="outline" className="font-mono bg-white">{item.registro.numero}</Badge> : <span className="text-gray-400 text-xs">Sin asignar</span>}</TableCell>
+                      <TableCell>{item.registro ? <Badge variant="outline" className="font-mono bg-white">{item.registro.numero}</Badge> : <span className="text-ash text-xs">Sin asignar</span>}</TableCell>
                       <TableCell>
                         <Badge className={
                           item.categoria === 'A' ? 'bg-green-100 text-green-800 border-green-200' :
-                          item.categoria === 'B' ? 'bg-blue-100 text-blue-800 border-blue-200' :
+                          item.categoria === 'B' ? 'bg-wine/10 text-wine border-wine/20' :
                           item.categoria === 'C' ? 'bg-amber-100 text-amber-800 border-amber-200' :
                           'bg-red-100 text-red-800 border-red-200'
                         }>
@@ -540,13 +541,13 @@ export function EscribanosView({ role }: { role: 'ADMIN' | 'EMPLOYEE' }) {
                           <Button variant="ghost" size="icon" onClick={() => handleInitialOpenDjList(item)} title="Ver Listado de Declaraciones">
                               <FileText className="w-4 h-4 text-primary" />
                           </Button>
-                          <Button variant="ghost" size="icon" onClick={() => handleOpenModal(item)}><Edit className="w-4 h-4 text-blue-600" /></Button>
+                          <Button variant="ghost" size="icon" onClick={() => handleOpenModal(item)}><Edit className="w-4 h-4 text-wine" /></Button>
                           <Button variant="ghost" size="icon" onClick={() => handleDelete(item.id)}><Trash2 className="w-4 h-4 text-red-600" /></Button>
                       </TableCell>
                       </TableRow>
                   ))}
                   {currentEscribanos.length === 0 && (
-                      <TableRow><TableCell colSpan={7} className="text-center py-8 text-gray-500">No se encontraron datos</TableCell></TableRow>
+                      <TableRow><TableCell colSpan={7} className="text-center py-8 text-ink/70">No se encontraron datos</TableCell></TableRow>
                   )}
                   </TableBody>
               </Table>
@@ -591,19 +592,19 @@ export function EscribanosView({ role }: { role: 'ADMIN' | 'EMPLOYEE' }) {
         <DialogTitle className="sr-only">Cálculo de Intereses</DialogTitle>
         <DialogContent className="w-[96vw] max-w-[96vw] sm:max-w-[95vw] lg:max-w-5xl h-[90vh] sm:h-[85vh] flex flex-col p-0 overflow-hidden bg-white gap-0 [&>button]:hidden">
           
-          <div className="flex justify-between items-center px-4 sm:px-6 py-3 sm:py-4 border-b bg-orange-600">
+          <div className="flex justify-between items-center px-4 sm:px-6 py-3 sm:py-4 border-b bg-primary">
             <h2 className="text-base sm:text-xl font-semibold text-white flex items-center gap-2"><Calculator className="w-5 h-5"/> Cálculo de Intereses por Mora</h2>
             <button onClick={() => setIsInterestModalOpen(false)} className="p-2 text-white hover:bg-white/10 rounded-full transition-colors"><X className="w-6 h-6" /></button>
           </div>
 
-          <div className="flex-1 overflow-y-auto p-4 sm:p-6 bg-gray-50/30">
+          <div className="flex-1 overflow-y-auto p-4 sm:p-6 bg-muted/30">
             
             {/* Cabecera de configuración */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 bg-white p-5 rounded-lg border border-gray-200 shadow-sm mb-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 bg-white p-5 rounded-lg border border-border shadow-sm mb-6">
               <div className="space-y-2">
                 <Label>Fecha de Cálculo (Para DJ no pagadas)</Label>
-                <Input type="date" value={interestDate} onChange={e => setInterestDate(e.target.value)} className="focus-visible:ring-orange-600" />
-                <p className="text-[11px] text-gray-500 mt-1">Si la DJ fue pagada fuera de término, se usará su fecha de pago original.</p>
+                <Input type="date" value={interestDate} onChange={e => setInterestDate(e.target.value)} className="focus-visible:ring-primary" />
+                <p className="text-[11px] text-ink/70 mt-1">Si la DJ fue pagada fuera de término, se usará su fecha de pago original.</p>
               </div>
               <div className="flex flex-col justify-center bg-orange-50/50 p-3 rounded-md border border-orange-100">
                  <p className="text-sm font-semibold text-orange-800 flex items-center gap-1 mb-1"><Info className="w-4 h-4"/> Escala de Intereses Aplicada</p>
@@ -617,12 +618,12 @@ export function EscribanosView({ role }: { role: 'ADMIN' | 'EMPLOYEE' }) {
               </div>
             </div>
 
-            <div className="border border-gray-200 rounded-lg overflow-hidden bg-white">
+            <div className="border border-border rounded-lg overflow-hidden bg-white">
               <Table>
-                <TableHeader className="bg-gray-100">
+                <TableHeader className="bg-secondary">
                   <TableRow>
                     <TableHead className="w-12 text-center">
-                      <input type="checkbox" className="w-4 h-4 cursor-pointer rounded border-gray-300 accent-orange-600"
+                      <input type="checkbox" className="w-4 h-4 cursor-pointer rounded border-border accent-primary"
                         checked={overdueDjs.length > 0 && selectedInterestDjs.size === overdueDjs.length}
                         onChange={toggleAllInterestDjs}
                       />
@@ -636,19 +637,19 @@ export function EscribanosView({ role }: { role: 'ADMIN' | 'EMPLOYEE' }) {
                 </TableHeader>
                 <TableBody>
                   {overdueDjs.length === 0 ? (
-                    <TableRow><TableCell colSpan={6} className="text-center py-8 text-gray-500">No se encontraron declaraciones con mora para este escribano.</TableCell></TableRow>
+                    <TableRow><TableCell colSpan={6} className="text-center py-8 text-ink/70">No se encontraron declaraciones con mora para este escribano.</TableCell></TableRow>
                   ) : (
                     overdueDjs.map((dj) => {
                       const { baseMonto, daysOverdue, interes, ratePercentage, fechaCalculoUsada } = getDjInterestData(dj);
                       return (
                         <TableRow key={dj.id} className={selectedInterestDjs.has(dj.id) ? "bg-orange-50/50" : ""}>
                           <TableCell className="text-center">
-                            <input type="checkbox" className="w-4 h-4 cursor-pointer rounded border-gray-300 accent-orange-600"
+                            <input type="checkbox" className="w-4 h-4 cursor-pointer rounded border-border accent-primary"
                               checked={selectedInterestDjs.has(dj.id)}
                               onChange={() => toggleInterestDj(dj.id)}
                             />
                           </TableCell>
-                          <TableCell className="font-medium text-gray-900">{dj.numerodj}</TableCell>
+                          <TableCell className="font-medium text-foreground">{dj.numerodj}</TableCell>
                           <TableCell>
                             <div className="text-red-600 font-medium">Vto: {new Date(dj.fecha_vto).toLocaleDateString('es-AR')}</div>
                             {dj.fecha_pago && <div className="text-xs text-green-700 mt-0.5">Pagada: {fechaCalculoUsada.toLocaleDateString('es-AR')}</div>}
@@ -657,7 +658,7 @@ export function EscribanosView({ role }: { role: 'ADMIN' | 'EMPLOYEE' }) {
                             <div className="font-medium">{daysOverdue} días</div>
                             <Badge variant="secondary" className="bg-orange-100 text-orange-800 text-[10px] mt-1 hover:bg-orange-100">{ratePercentage}%</Badge>
                           </TableCell>
-                          <TableCell className="text-right text-gray-600">{formatMoney(baseMonto)}</TableCell>
+                          <TableCell className="text-right text-ink">{formatMoney(baseMonto)}</TableCell>
                           <TableCell className="text-right font-bold text-orange-600">{formatMoney(interes)}</TableCell>
                         </TableRow>
                       );
@@ -669,7 +670,7 @@ export function EscribanosView({ role }: { role: 'ADMIN' | 'EMPLOYEE' }) {
           </div>
           
           <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 px-4 sm:px-6 py-4 border-t bg-white flex-none shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.05)]">
-            <div className="text-sm font-medium text-gray-600 flex items-center gap-4">
+            <div className="text-sm font-medium text-ink flex items-center gap-4">
               <span><span className="text-orange-600 font-bold">{selectedInterestDjs.size}</span> DJ seleccionadas</span>
               {selectedInterestDjs.size > 0 && (
                 <span className="bg-orange-50 text-orange-800 px-4 py-2 rounded-md border border-orange-200">
@@ -679,7 +680,7 @@ export function EscribanosView({ role }: { role: 'ADMIN' | 'EMPLOYEE' }) {
             </div>
             <div className="flex w-full sm:w-auto flex-col-reverse sm:flex-row gap-3">
               <Button variant="outline" className="w-full sm:w-auto" onClick={() => setIsInterestModalOpen(false)}>Cancelar</Button>
-              <Button onClick={handlePrintInterestReport} disabled={selectedInterestDjs.size === 0} className="w-full sm:w-auto gap-2 bg-orange-600 hover:bg-orange-700 text-white">
+              <Button onClick={handlePrintInterestReport} disabled={selectedInterestDjs.size === 0} className="w-full sm:w-auto gap-2 bg-primary hover:bg-primary/90 text-white">
                 <Printer className="w-4 h-4" /> Imprimir Liquidación
               </Button>
             </div>
@@ -691,20 +692,20 @@ export function EscribanosView({ role }: { role: 'ADMIN' | 'EMPLOYEE' }) {
       <Dialog open={isDjListModalOpen} onOpenChange={setIsDjListModalOpen}>
         <DialogTitle className="sr-only">Listado de Declaraciones</DialogTitle>
         <DialogContent className="w-[96vw] max-w-[96vw] sm:max-w-[95vw] lg:max-w-4xl h-[90vh] sm:h-[85vh] flex flex-col p-0 overflow-hidden bg-white gap-0 [&>button]:hidden">
-          <div className="flex justify-between items-center px-4 sm:px-6 py-3 sm:py-4 border-b bg-gray-50">
-            <h2 className="text-base sm:text-xl font-semibold text-gray-900 flex items-center gap-2"><FileText className="w-5 h-5 text-primary" /> Historial de Declaraciones</h2>
-            <button onClick={() => setIsDjListModalOpen(false)} className="p-2 text-gray-500 hover:bg-gray-200 rounded-full transition-colors"><X className="w-6 h-6" /></button>
+          <div className="flex justify-between items-center px-4 sm:px-6 py-3 sm:py-4 border-b bg-muted">
+            <h2 className="text-base sm:text-xl font-semibold text-foreground flex items-center gap-2"><FileText className="w-5 h-5 text-primary" /> Historial de Declaraciones</h2>
+            <button onClick={() => setIsDjListModalOpen(false)} className="p-2 text-ink/70 hover:bg-ash/30 rounded-full transition-colors"><X className="w-6 h-6" /></button>
           </div>
 
-          <div className="flex-1 overflow-y-auto p-4 sm:p-6 bg-gray-50/30">
+          <div className="flex-1 overflow-y-auto p-4 sm:p-6 bg-muted/30">
             {djsLoading ? (
               <div className="flex justify-center p-12"><Loader2 className="animate-spin text-primary w-8 h-8" /></div>
             ) : (
               <div className="space-y-6">
                 <div id="informe-declaraciones">
-                  <div className="border border-gray-200 rounded-lg overflow-hidden bg-white">
+                  <div className="border border-border rounded-lg overflow-hidden bg-white">
                     <Table>
-                      <TableHeader className="bg-gray-100">
+                      <TableHeader className="bg-secondary">
                         <TableRow>
                           <TableHead>Nº DJ</TableHead>
                           <TableHead>Fecha Acto</TableHead>
@@ -715,7 +716,7 @@ export function EscribanosView({ role }: { role: 'ADMIN' | 'EMPLOYEE' }) {
                       </TableHeader>
                       <TableBody>
                         {selectedEntityDjs.length === 0 ? (
-                          <TableRow><TableCell colSpan={5} className="text-center py-8 text-gray-500">No hay declaraciones registradas para este escribano en el año {selectedYear}.</TableCell></TableRow>
+                          <TableRow><TableCell colSpan={5} className="text-center py-8 text-ink/70">No hay declaraciones registradas para este escribano en el año {selectedYear}.</TableCell></TableRow>
                         ) : (
                           selectedEntityDjs.map((dj) => (
                             <TableRow key={dj.id}>
@@ -724,11 +725,11 @@ export function EscribanosView({ role }: { role: 'ADMIN' | 'EMPLOYEE' }) {
                               <TableCell className="text-orange-600">{new Date(dj.fecha_vto).toLocaleDateString('es-AR')}</TableCell>
                               <TableCell className="text-right font-semibold">{formatMoney(dj.total)}</TableCell>
                               <TableCell className="text-right whitespace-nowrap no-print">
-                                <Button variant="ghost" size="icon" onClick={() => { setViewingDj(dj); setIsViewDjModalOpen(true); }} title="Ver Detalle"><Eye className="w-4 h-4 text-gray-500" /></Button>
+                                <Button variant="ghost" size="icon" onClick={() => { setViewingDj(dj); setIsViewDjModalOpen(true); }} title="Ver Detalle"><Eye className="w-4 h-4 text-ink/70" /></Button>
                                 <Button variant="ghost" size="icon" onClick={() => {
                                   Swal.fire({ icon: 'info', title: 'Redirigiendo', text: 'Abriendo el módulo de Declaraciones para edición...', timer: 2000, showConfirmButton: false, allowOutsideClick: false, allowEscapeKey: false });
                                   router.push(`/${role.toLowerCase()}/declaraciones?escribanoId=${dj.escribanoId}`);
-                                }} title="Editar DJ"><Edit className="w-4 h-4 text-blue-600" /></Button>
+                                }} title="Editar DJ"><Edit className="w-4 h-4 text-wine" /></Button>
                               </TableCell>
                             </TableRow>
                           ))
@@ -769,32 +770,32 @@ export function EscribanosView({ role }: { role: 'ADMIN' | 'EMPLOYEE' }) {
         <DialogTitle className="sr-only">Ver Declaración Jurada</DialogTitle>
         <DialogContent className="w-[96vw] max-w-[96vw] sm:max-w-[95vw] lg:max-w-5xl h-[90vh] sm:h-[85vh] flex flex-col p-0 overflow-hidden bg-white gap-0 [&>button]:hidden">
           
-          <div className="flex justify-between items-center px-4 sm:px-6 py-3 sm:py-4 border-b bg-gray-50">
-            <h2 className="text-lg sm:text-2xl font-semibold text-gray-900">Detalle de Declaración Jurada</h2>
-            <button onClick={() => setIsViewDjModalOpen(false)} className="p-2 text-gray-500 hover:bg-gray-200 rounded-full transition-colors">
+          <div className="flex justify-between items-center px-4 sm:px-6 py-3 sm:py-4 border-b bg-muted">
+            <h2 className="text-lg sm:text-2xl font-semibold text-foreground">Detalle de Declaración Jurada</h2>
+            <button onClick={() => setIsViewDjModalOpen(false)} className="p-2 text-ink/70 hover:bg-ash/30 rounded-full transition-colors">
               <X className="w-6 h-6" />
             </button>
           </div>
 
           {viewingDj && (
-            <div className="flex-1 overflow-y-auto p-4 sm:p-6 bg-gray-50/30">
+            <div className="flex-1 overflow-y-auto p-4 sm:p-6 bg-muted/30">
               <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
-                <Card className="shadow-sm border-gray-200 col-span-2"><CardContent className="p-5">
+                <Card className="shadow-sm border-border col-span-2"><CardContent className="p-5">
                   <div className="flex items-start gap-4">
                     <div className="bg-primary/10 p-3 rounded-full"><Building2 className="w-6 h-6 text-primary"/></div>
                     <div>
-                      <p className="text-sm font-medium text-gray-500 uppercase tracking-wider">Escribanía y Registro</p>
-                      <p className="text-xl font-bold text-gray-900 mt-1">{viewingDj.escribano?.nombre}</p>
-                      <p className="text-sm text-gray-600">Registro N° {viewingDj.registro?.numero} - Matrícula: {viewingDj.escribano?.matricula}</p>
+                      <p className="text-sm font-medium text-ink/70 uppercase tracking-wider">Escribanía y Registro</p>
+                      <p className="text-xl font-bold text-foreground mt-1">{viewingDj.escribano?.nombre}</p>
+                      <p className="text-sm text-ink">Registro N° {viewingDj.registro?.numero} - Matrícula: {viewingDj.escribano?.matricula}</p>
                     </div>
                   </div>
                 </CardContent></Card>
-                <Card className="shadow-sm border-gray-200"><CardContent className="p-5 flex flex-col justify-center">
+                <Card className="shadow-sm border-border"><CardContent className="p-5 flex flex-col justify-center">
                   <div className="flex justify-between items-start">
                     <div>
-                      <p className="text-sm font-medium text-gray-500 uppercase tracking-wider">DJ Número</p>
+                      <p className="text-sm font-medium text-ink/70 uppercase tracking-wider">DJ Número</p>
                       <p className="text-2xl font-black text-primary mt-1">{viewingDj.numerodj}</p>
-                      <p className="text-sm text-gray-600 mt-1">Cód: {viewingDj.codigodj || '-'}</p>
+                      <p className="text-sm text-ink mt-1">Cód: {viewingDj.codigodj || '-'}</p>
                     </div>
                     {viewingDj.fecha_pago ? (
                       <Badge className="bg-green-100 text-green-800 border-green-200 font-bold px-3 py-1">PAGADA</Badge>
@@ -806,9 +807,9 @@ export function EscribanosView({ role }: { role: 'ADMIN' | 'EMPLOYEE' }) {
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 mb-6">
-                <div className="bg-white p-4 rounded-lg border border-gray-200 flex justify-between items-center shadow-sm">
-                  <span className="text-sm text-gray-500 font-medium">Fecha de Acto</span>
-                  <span className="font-semibold text-gray-900">{new Date(viewingDj.fecha_acto).toLocaleDateString('es-AR')}</span>
+                <div className="bg-white p-4 rounded-lg border border-border flex justify-between items-center shadow-sm">
+                  <span className="text-sm text-ink/70 font-medium">Fecha de Acto</span>
+                  <span className="font-semibold text-foreground">{new Date(viewingDj.fecha_acto).toLocaleDateString('es-AR')}</span>
                 </div>
                 <div className="bg-orange-50 p-4 rounded-lg border border-orange-100 flex justify-between items-center shadow-sm">
                   <span className="text-sm text-orange-600 font-medium">Fecha de Vencimiento</span>
@@ -823,9 +824,9 @@ export function EscribanosView({ role }: { role: 'ADMIN' | 'EMPLOYEE' }) {
                 </div>
               )}
 
-              <Card className="shadow-sm border-gray-200 mb-6"><CardContent className="p-0">
+              <Card className="shadow-sm border-border mb-6"><CardContent className="p-0">
                 <Table>
-                  <TableHeader className="bg-gray-100"><TableRow>
+                  <TableHeader className="bg-secondary"><TableRow>
                     <TableHead>Código</TableHead><TableHead>Descripción del Trámite</TableHead>
                     <TableHead className="text-right">Monto Declarado</TableHead>
                     <TableHead className="text-right">Honorario Calc.</TableHead>
@@ -835,7 +836,7 @@ export function EscribanosView({ role }: { role: 'ADMIN' | 'EMPLOYEE' }) {
                       <TableRow key={index} className="bg-white">
                         <TableCell className="font-medium">{d.arancel?.codigo}</TableCell>
                         <TableCell>{d.arancel?.descripcion}</TableCell>
-                        <TableCell className="text-right text-gray-600">{formatMoney(d.monto)}</TableCell>
+                        <TableCell className="text-right text-ink">{formatMoney(d.monto)}</TableCell>
                         <TableCell className="text-right font-semibold text-primary">{formatMoney(d.arancelCalculado)}</TableCell>
                       </TableRow>
                     ))}
@@ -844,15 +845,15 @@ export function EscribanosView({ role }: { role: 'ADMIN' | 'EMPLOYEE' }) {
               </CardContent></Card>
 
               <div className="flex flex-col md:flex-row justify-end gap-6">
-                <Card className="shadow-sm border-gray-200 md:w-96"><CardContent className="p-5 space-y-3">
-                  <h4 className="font-semibold text-gray-900 border-b pb-2 mb-3">Resumen de Liquidación</h4>
-                  <div className="flex justify-between text-sm"><span className="text-gray-600">Arancel Tipificado:</span><span className="font-medium text-gray-900">{formatMoney(viewingDj.aranceltip)}</span></div>
-                  <div className="flex justify-between text-sm"><span className="text-gray-600">Total Rubro A:</span><span className="font-medium text-gray-900">{formatMoney(viewingDj.rubroA)}</span></div>
-                  <div className="flex justify-between text-sm"><span className="text-gray-600">Aporte Col. (Rubro B 12%):</span><span className="font-medium text-gray-900">{formatMoney(viewingDj.rubroB)}</span></div>
-                  <div className="flex justify-between text-sm"><span className="text-gray-600">Caja Jubilación (Rubro C 7%):</span><span className="font-medium text-gray-900">{formatMoney(viewingDj.rubroC)}</span></div>
-                  <div className="flex justify-between text-sm"><span className="text-gray-600">Fijo (Rubro D):</span><span className="font-medium text-gray-900">{formatMoney(viewingDj.rubroD)}</span></div>
-                  <div className="h-px bg-gray-200 my-3"></div>
-                  <div className="flex justify-between items-center"><span className="text-lg font-bold text-gray-900">Total:</span><span className="text-2xl font-black text-primary">{formatMoney(viewingDj.total)}</span></div>
+                <Card className="shadow-sm border-border md:w-96"><CardContent className="p-5 space-y-3">
+                  <h4 className="font-semibold text-foreground border-b pb-2 mb-3">Resumen de Liquidación</h4>
+                  <div className="flex justify-between text-sm"><span className="text-ink">Arancel Tipificado:</span><span className="font-medium text-foreground">{formatMoney(viewingDj.aranceltip)}</span></div>
+                  <div className="flex justify-between text-sm"><span className="text-ink">Total Rubro A:</span><span className="font-medium text-foreground">{formatMoney(viewingDj.rubroA)}</span></div>
+                  <div className="flex justify-between text-sm"><span className="text-ink">Aporte Col. (Rubro B 12%):</span><span className="font-medium text-foreground">{formatMoney(viewingDj.rubroB)}</span></div>
+                  <div className="flex justify-between text-sm"><span className="text-ink">Caja Jubilación (Rubro C 7%):</span><span className="font-medium text-foreground">{formatMoney(viewingDj.rubroC)}</span></div>
+                  <div className="flex justify-between text-sm"><span className="text-ink">Fijo (Rubro D):</span><span className="font-medium text-foreground">{formatMoney(viewingDj.rubroD)}</span></div>
+                  <div className="h-px bg-ash/30 my-3"></div>
+                  <div className="flex justify-between items-center"><span className="text-lg font-bold text-foreground">Total:</span><span className="text-2xl font-black text-primary">{formatMoney(totalLiquidacion(viewingDj.total, viewingDj.rubroA, viewingDj.rubroB, viewingDj.rubroC, viewingDj.rubroD))}</span></div>
                 </CardContent></Card>
               </div>
             </div>
@@ -879,10 +880,10 @@ export function EscribanosView({ role }: { role: 'ADMIN' | 'EMPLOYEE' }) {
                 {formData.registroId && registroSearch === formData.registroId && (<div className="absolute right-3 top-2.5 text-green-600"><CheckCircle2 className="w-5 h-5" /></div>)}
               </div>
               {isRegistroDropdownOpen && (
-                <div className="absolute z-50 w-full mt-1 bg-white border border-gray-200 rounded-md shadow-lg max-h-48 overflow-y-auto">
+                <div className="absolute z-50 w-full mt-1 bg-white border border-border rounded-md shadow-lg max-h-48 overflow-y-auto">
                   {registros.filter(r => r.numero.toLowerCase().includes(registroSearch.toLowerCase()) || r.direccion.toLowerCase().includes(registroSearch.toLowerCase())).map(reg => (
-                      <div key={reg.id} className="px-3 py-2 hover:bg-gray-100 cursor-pointer flex flex-col border-b border-gray-50" onClick={() => { setFormData({...formData, registroId: reg.numero}); setRegistroSearch(reg.numero); setIsRegistroDropdownOpen(false); }}>
-                        <span className="text-sm font-semibold">{reg.numero}</span><span className="text-xs text-gray-500 line-clamp-1">{reg.direccion}</span>
+                      <div key={reg.id} className="px-3 py-2 hover:bg-secondary cursor-pointer flex flex-col border-b border-border/40" onClick={() => { setFormData({...formData, registroId: reg.numero}); setRegistroSearch(reg.numero); setIsRegistroDropdownOpen(false); }}>
+                        <span className="text-sm font-semibold">{reg.numero}</span><span className="text-xs text-ink/70 line-clamp-1">{reg.direccion}</span>
                       </div>
                   ))}
                 </div>
@@ -911,9 +912,9 @@ export function EscribanosView({ role }: { role: 'ADMIN' | 'EMPLOYEE' }) {
         <DialogContent>
           <DialogHeader><DialogTitle>Importar Lista de Escribanos</DialogTitle><DialogDescription>Sube un archivo Excel (.xlsx o .xls) con el listado de escribanos.</DialogDescription></DialogHeader>
           <div className="space-y-4 pt-4">
-            <div className="border-2 border-dashed border-gray-200 rounded-lg p-8 text-center hover:bg-gray-50 transition-colors">
-              <UploadCloud className="w-10 h-10 text-gray-400 mx-auto mb-4" />
-              <p className="text-sm text-gray-600 mb-2">Haz clic abajo para seleccionar tu archivo Excel</p>
+            <div className="border-2 border-dashed border-border rounded-lg p-8 text-center hover:bg-muted transition-colors">
+              <UploadCloud className="w-10 h-10 text-ash mx-auto mb-4" />
+              <p className="text-sm text-ink mb-2">Haz clic abajo para seleccionar tu archivo Excel</p>
               <div className="mt-4"><Input id="excel-upload" type="file" accept=".xlsx, .xls, .csv" onChange={handleFileUpload} disabled={isUploading} className="cursor-pointer" /></div>
             </div>
             <DialogFooter className="mt-4"><Button variant="outline" onClick={() => setIsUploadModalOpen(false)} disabled={isUploading}>Cancelar</Button></DialogFooter>

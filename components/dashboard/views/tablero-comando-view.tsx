@@ -54,7 +54,7 @@ const formatMoney = (val: number) =>
 const CATEGORIAS = ['A', 'B', 'C', 'D'] as const;
 const COLOR_CAT: Record<string, string> = {
   A: 'bg-green-100 text-green-800 border-green-200',
-  B: 'bg-blue-100 text-blue-800 border-blue-200',
+  B: 'bg-wine/10 text-wine border-wine/20',
   C: 'bg-amber-100 text-amber-800 border-amber-200',
   D: 'bg-red-100 text-red-800 border-red-200',
 };
@@ -100,14 +100,14 @@ const GaugeChart = ({ value, label, segments, subtitle, onClick }: { value: numb
             strokeLinecap="butt"
           />
         ))}
-        <circle cx={cx} cy={cy} r="40" fill="#f8f9fa" />
-        <circle cx={cx} cy={cy} r="32" fill="white" stroke="#e5e7eb" strokeWidth="1" />
-        <text x={cx} y={cy - 4} textAnchor="middle" className="text-sm" fill="#1f2937" fontWeight="700">{value.toFixed(1)}%</text>
-        <text x={cx} y={cy + 14} textAnchor="middle" className="text-sm" fill="#6b7280" fontWeight="600">{label}</text>
-        <line x1={cx} y1={cy} x2={needleX} y2={needleY} stroke="#374151" strokeWidth="2.5" strokeLinecap="round" />
-        <circle cx={cx} cy={cy} r="5" fill="#374151" />
+        <circle cx={cx} cy={cy} r="40" fill="#f2f2f3" />
+        <circle cx={cx} cy={cy} r="32" fill="white" stroke="#d6d6d7" strokeWidth="1" />
+        <text x={cx} y={cy - 4} textAnchor="middle" className="text-sm" fill="#000000" fontWeight="700">{value.toFixed(1)}%</text>
+        <text x={cx} y={cy + 14} textAnchor="middle" className="text-sm" fill="#4c4c4e" fontWeight="600">{label}</text>
+        <line x1={cx} y1={cy} x2={needleX} y2={needleY} stroke="#4c4c4e" strokeWidth="2.5" strokeLinecap="round" />
+        <circle cx={cx} cy={cy} r="5" fill="#4c4c4e" />
       </svg>
-      {subtitle && <span className="text-xs text-gray-400 mt-0.5 text-center max-w-44">{subtitle}</span>}
+      {subtitle && <span className="text-xs text-ash mt-0.5 text-center max-w-44">{subtitle}</span>}
     </div>
   );
 };
@@ -148,14 +148,14 @@ const GaugeChartMTTR = ({ value, label, segments, subtitle }: { value: number; l
             strokeLinecap="butt"
           />
         ))}
-        <circle cx={cx} cy={cy} r="40" fill="#f8f9fa" />
-        <circle cx={cx} cy={cy} r="32" fill="white" stroke="#e5e7eb" strokeWidth="1" />
-        <text x={cx} y={cy - 4} textAnchor="middle" className="text-sm" fill="#1f2937" fontWeight="700">{value.toFixed(0)}</text>
-        <text x={cx} y={cy + 14} textAnchor="middle" className="text-sm" fill="#6b7280" fontWeight="600">{label}</text>
-        <line x1={cx} y1={cy} x2={needleX} y2={needleY} stroke="#374151" strokeWidth="2.5" strokeLinecap="round" />
-        <circle cx={cx} cy={cy} r="5" fill="#374151" />
+        <circle cx={cx} cy={cy} r="40" fill="#f2f2f3" />
+        <circle cx={cx} cy={cy} r="32" fill="white" stroke="#d6d6d7" strokeWidth="1" />
+        <text x={cx} y={cy - 4} textAnchor="middle" className="text-sm" fill="#000000" fontWeight="700">{value.toFixed(0)}</text>
+        <text x={cx} y={cy + 14} textAnchor="middle" className="text-sm" fill="#4c4c4e" fontWeight="600">{label}</text>
+        <line x1={cx} y1={cy} x2={needleX} y2={needleY} stroke="#4c4c4e" strokeWidth="2.5" strokeLinecap="round" />
+        <circle cx={cx} cy={cy} r="5" fill="#4c4c4e" />
       </svg>
-      {subtitle && <span className="text-xs text-gray-400 mt-0.5 text-center max-w-44">{subtitle}</span>}
+      {subtitle && <span className="text-xs text-ash mt-0.5 text-center max-w-44">{subtitle}</span>}
     </div>
   );
 };
@@ -244,15 +244,15 @@ export function TableroComandoView({ role }: { role: 'ADMIN' }) {
     <DashboardLayout role={role} title="Tablero de Comando">
       <div className="flex items-center gap-4 mb-6">
         <div>
-          <Label className="text-xs text-gray-500">Fecha Inicio</Label>
+          <Label className="text-xs text-ink/70">Fecha Inicio</Label>
           <Input type="date" className="w-40 mt-1" value={fechaInicio} onChange={(e) => setFechaInicio(e.target.value)} />
         </div>
         <div>
-          <Label className="text-xs text-gray-500">Fecha Fin</Label>
+          <Label className="text-xs text-ink/70">Fecha Fin</Label>
           <Input type="date" className="w-40 mt-1" value={fechaFin} onChange={(e) => setFechaFin(e.target.value)} />
         </div>
         <div>
-          <Label className="text-xs text-gray-500">Montos por Categoria</Label>
+          <Label className="text-xs text-ink/70">Montos por Categoria</Label>
           <Button
             variant="outline"
             size="sm"
@@ -366,7 +366,7 @@ export function TableroComandoView({ role }: { role: 'ADMIN' }) {
         {/* RIGHT COLUMN - Charts Only */}
         <div className="space-y-5">
           <Card className="shadow-sm">
-            <CardHeader className="pb-2"><CardTitle className="text-sm text-gray-600">Declaraciones por Mes</CardTitle></CardHeader>
+            <CardHeader className="pb-2"><CardTitle className="text-sm text-ink">Declaraciones por Mes</CardTitle></CardHeader>
             <CardContent>
               <ResponsiveContainer width="100%" height={240}>
                 <BarChart data={data!.charts.djsPorMes}>
@@ -374,13 +374,13 @@ export function TableroComandoView({ role }: { role: 'ADMIN' }) {
                   <XAxis dataKey="mes" tick={{ fontSize: 11 }} />
                   <YAxis />
                   <Tooltip formatter={(v: number | undefined) => v ?? 0} />
-                  <Bar dataKey="count" fill="#d97706" radius={[4, 4, 0, 0]} name="Cantidad" />
+                  <Bar dataKey="count" fill="#771f3f" radius={[4, 4, 0, 0]} name="Cantidad" />
                 </BarChart>
               </ResponsiveContainer>
             </CardContent>
           </Card>
           <Card className="shadow-sm">
-            <CardHeader className="pb-2"><CardTitle className="text-sm text-gray-600">Recaudacion Mensual</CardTitle></CardHeader>
+            <CardHeader className="pb-2"><CardTitle className="text-sm text-ink">Recaudacion Mensual</CardTitle></CardHeader>
             <CardContent>
               <ResponsiveContainer width="100%" height={240}>
                 <LineChart data={data!.charts.djsPorMes}>
@@ -388,7 +388,7 @@ export function TableroComandoView({ role }: { role: 'ADMIN' }) {
                   <XAxis dataKey="mes" tick={{ fontSize: 11 }} />
                   <YAxis tickFormatter={(v) => `$${(v/1000).toFixed(0)}k`} />
                   <Tooltip formatter={(v: number | undefined) => v !== undefined ? formatMoney(v) : ''} />
-                  <Line type="monotone" dataKey="total" stroke="#2563eb" strokeWidth={2} dot={{ r: 4 }} name="Recaudado" />
+                  <Line type="monotone" dataKey="total" stroke="#771f3f" strokeWidth={2} dot={{ r: 4 }} name="Recaudado" />
                 </LineChart>
               </ResponsiveContainer>
             </CardContent>
@@ -410,7 +410,7 @@ export function TableroComandoView({ role }: { role: 'ADMIN' }) {
           </DialogHeader>
           {configActiva ? (
             <div className="space-y-4 pt-2">
-              <div className="flex items-center gap-2 text-sm text-gray-500">
+              <div className="flex items-center gap-2 text-sm text-ink/70">
                 <Calendar className="w-4 h-4" />
                 <span>
                   {new Date(configActiva.fechaInicio).toLocaleDateString('es-AR')} - {new Date(configActiva.fechaFin).toLocaleDateString('es-AR')}
@@ -418,7 +418,7 @@ export function TableroComandoView({ role }: { role: 'ADMIN' }) {
               </div>
               <div className="grid grid-cols-2 gap-3">
                 {CATEGORIAS.map(cat => (
-                  <div key={cat} className="flex items-center gap-3 p-3 rounded-lg border bg-gray-50">
+                  <div key={cat} className="flex items-center gap-3 p-3 rounded-lg border bg-muted">
                     <Badge className={`${COLOR_CAT[cat]} border shrink-0`}>{cat}</Badge>
                     <span className="font-bold text-sm">{formatMoney(configActiva[`monto${cat}` as keyof typeof configActiva])}</span>
                   </div>
@@ -426,7 +426,7 @@ export function TableroComandoView({ role }: { role: 'ADMIN' }) {
               </div>
             </div>
           ) : (
-            <div className="py-8 text-center text-gray-400">
+            <div className="py-8 text-center text-ash">
               <Settings className="w-8 h-8 mx-auto mb-2" />
               <p>No hay configuracion activa para este periodo</p>
             </div>
@@ -446,14 +446,14 @@ export function TableroComandoView({ role }: { role: 'ADMIN' }) {
       {isKpiLoading && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm">
           <div className="bg-white rounded-2xl shadow-2xl w-full max-w-sm mx-4 overflow-hidden">
-            <div className="bg-gradient-to-r from-primary to-amber-600 px-6 py-4">
+            <div className="bg-gradient-to-r from-primary to-wine-light px-6 py-4">
               <h3 className="text-lg font-bold text-white flex items-center gap-2">
                 <Loader2 className="w-5 h-5 animate-spin" />
                 Cargando detalle...
               </h3>
             </div>
             <div className="p-6">
-              <p className="text-sm text-gray-500 text-center">Obteniendo informacion de escribanos</p>
+              <p className="text-sm text-ink/70 text-center">Obteniendo informacion de escribanos</p>
             </div>
           </div>
         </div>

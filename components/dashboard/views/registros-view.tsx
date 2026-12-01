@@ -14,6 +14,7 @@ import { Badge } from '@/components/ui/badge';
 import { PaginationControls } from '@/components/dashboard/shared/pagination-controls';
 import Swal from 'sweetalert2';
 import { Search, Plus, Edit, Trash2, Loader2, RefreshCcw, FileText, Printer, Eye, AlertCircle, X, Building2, CreditCard } from 'lucide-react';
+import { totalLiquidacion } from '@/lib/utils';
 
 export function RegistrosView({ role }: { role: 'ADMIN' | 'EMPLOYEE' }) {
   const router = useRouter();
@@ -107,18 +108,18 @@ export function RegistrosView({ role }: { role: 'ADMIN' | 'EMPLOYEE' }) {
         <head>
           <title>Informe de Declaraciones - ${entityName}</title>
           <style>
-            body { font-family: Arial, sans-serif; padding: 20px; color: #333; }
-            h2 { border-bottom: 2px solid #ccc; padding-bottom: 10px; margin-bottom: 20px; }
+            body { font-family: Arial, sans-serif; padding: 20px; color: #4c4c4e; }
+            h2 { border-bottom: 2px solid #771f3f; padding-bottom: 10px; margin-bottom: 20px; }
             table { width: 100%; border-collapse: collapse; margin-bottom: 20px; }
-            th, td { border: 1px solid #ddd; padding: 10px; text-align: left; font-size: 14px; }
-            th { background-color: #f4f4f4; font-weight: bold; }
+            th, td { border: 1px solid #d6d6d7; padding: 10px; text-align: left; font-size: 14px; }
+            th { background-color: #f2f2f3; font-weight: bold; }
             .text-right { text-align: right; }
             .missing-box { padding: 15px; background-color: #fff3cd; border: 1px solid #ffeeba; border-radius: 5px; color: #856404; font-weight: bold; margin-top: 20px; }
             .no-print { display: none; }
           </style>
         </head>
         <body>
-          <h2>Informe de Declaraciones Juradas<br><small style="color:#666; font-size: 16px;">${entityName}</small></h2>
+          <h2>Informe de Declaraciones Juradas<br><small style="color:#4c4c4e; font-size: 16px;">${entityName}</small></h2>
           ${printContent.innerHTML}
         </body>
       </html>
@@ -185,10 +186,10 @@ export function RegistrosView({ role }: { role: 'ADMIN' | 'EMPLOYEE' }) {
   return (
     <DashboardLayout role={role} title="Gestión de Registros">
       <Card className="border-0 shadow-sm flex flex-col min-h-[60vh] lg:h-[calc(100vh-12rem)]">
-        <CardHeader className="px-4 sm:px-6 py-4 border-b border-gray-100 flex-none">
+        <CardHeader className="px-4 sm:px-6 py-4 border-b border-border/50 flex-none">
           <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
             <div className="relative w-full sm:w-72">
-              <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-gray-500" />
+              <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-ink/70" />
               <Input placeholder="Buscar por número..." className="pl-9 focus-visible:ring-primary" value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} />
             </div>
             <div className="flex flex-wrap gap-2 w-full sm:w-auto">
@@ -205,7 +206,7 @@ export function RegistrosView({ role }: { role: 'ADMIN' | 'EMPLOYEE' }) {
             <div className="overflow-x-auto">
               <Table>
                   <TableHeader>
-                  <TableRow className="bg-gray-50/50">
+                  <TableRow className="bg-muted/50">
                       <TableHead>Número de Registro</TableHead>
                       <TableHead>Dirección</TableHead>
                       <TableHead>Localidad</TableHead>
@@ -215,23 +216,23 @@ export function RegistrosView({ role }: { role: 'ADMIN' | 'EMPLOYEE' }) {
                   </TableHeader>
                   <TableBody>
                   {currentRegistros.map(item => (
-                      <TableRow key={item.id} className="hover:bg-gray-50">
-                      <TableCell className="font-medium text-gray-900">{item.numero}</TableCell>
-                      <TableCell className="text-gray-600">{item.direccion}</TableCell>
-                      <TableCell className="text-gray-600">{item.localidad}</TableCell>
+                      <TableRow key={item.id} className="hover:bg-muted">
+                      <TableCell className="font-medium text-foreground">{item.numero}</TableCell>
+                      <TableCell className="text-ink">{item.direccion}</TableCell>
+                      <TableCell className="text-ink">{item.localidad}</TableCell>
                       <TableCell>{item.estado === 'Activo' ? <Badge className="bg-green-600">Activo</Badge> : <Badge variant="destructive">Inactivo</Badge>}</TableCell>
                       <TableCell className="text-right whitespace-nowrap">
                           {/* Botón que ahora abre Modal de Año */}
                           <Button variant="ghost" size="icon" onClick={() => handleInitialOpenDjList(item)} title="Ver Listado de Declaraciones">
                               <FileText className="w-4 h-4 text-primary" />
                           </Button>
-                          <Button variant="ghost" size="icon" onClick={() => handleOpenModal(item)}><Edit className="w-4 h-4 text-blue-600" /></Button>
+                          <Button variant="ghost" size="icon" onClick={() => handleOpenModal(item)}><Edit className="w-4 h-4 text-wine" /></Button>
                           <Button variant="ghost" size="icon" onClick={() => handleDelete(item.id)}><Trash2 className="w-4 h-4 text-red-600" /></Button>
                       </TableCell>
                       </TableRow>
                   ))}
                   {currentRegistros.length === 0 && (
-                      <TableRow><TableCell colSpan={5} className="text-center py-8 text-gray-500">No se encontraron registros</TableCell></TableRow>
+                      <TableRow><TableCell colSpan={5} className="text-center py-8 text-ink/70">No se encontraron registros</TableCell></TableRow>
                   )}
                   </TableBody>
               </Table>
@@ -281,20 +282,20 @@ export function RegistrosView({ role }: { role: 'ADMIN' | 'EMPLOYEE' }) {
       <Dialog open={isDjListModalOpen} onOpenChange={setIsDjListModalOpen}>
         <DialogTitle className="sr-only">Listado de Declaraciones</DialogTitle>
         <DialogContent className="w-[96vw] max-w-[96vw] sm:max-w-[95vw] lg:max-w-5xl h-[90vh] sm:h-[85vh] flex flex-col p-0 overflow-hidden bg-white gap-0 [&>button]:hidden">
-          <div className="flex justify-between items-center px-4 sm:px-6 py-3 sm:py-4 border-b bg-gray-50">
-            <h2 className="text-base sm:text-xl font-semibold text-gray-900 flex items-center gap-2"><FileText className="w-5 h-5 text-primary" /> Historial de Declaraciones</h2>
-            <button onClick={() => setIsDjListModalOpen(false)} className="p-2 text-gray-500 hover:bg-gray-200 rounded-full transition-colors"><X className="w-6 h-6" /></button>
+          <div className="flex justify-between items-center px-4 sm:px-6 py-3 sm:py-4 border-b bg-muted">
+            <h2 className="text-base sm:text-xl font-semibold text-foreground flex items-center gap-2"><FileText className="w-5 h-5 text-primary" /> Historial de Declaraciones</h2>
+            <button onClick={() => setIsDjListModalOpen(false)} className="p-2 text-ink/70 hover:bg-ash/30 rounded-full transition-colors"><X className="w-6 h-6" /></button>
           </div>
 
-          <div className="flex-1 overflow-y-auto p-4 sm:p-6 bg-gray-50/30">
+          <div className="flex-1 overflow-y-auto p-4 sm:p-6 bg-muted/30">
             {djsLoading ? (
               <div className="flex justify-center p-12"><Loader2 className="animate-spin text-primary w-8 h-8" /></div>
             ) : (
               <div className="space-y-6">
                 <div id="informe-declaraciones">
-                  <div className="border border-gray-200 rounded-lg overflow-hidden bg-white">
+                  <div className="border border-border rounded-lg overflow-hidden bg-white">
                     <Table>
-                      <TableHeader className="bg-gray-100">
+                      <TableHeader className="bg-secondary">
                         <TableRow>
                           <TableHead>Nº DJ</TableHead>
                           <TableHead>Escribano</TableHead>
@@ -306,24 +307,24 @@ export function RegistrosView({ role }: { role: 'ADMIN' | 'EMPLOYEE' }) {
                       </TableHeader>
                       <TableBody>
                         {selectedEntityDjs.length === 0 ? (
-                          <TableRow><TableCell colSpan={6} className="text-center py-8 text-gray-500">No hay declaraciones registradas para este registro en el año {selectedYear}.</TableCell></TableRow>
+                          <TableRow><TableCell colSpan={6} className="text-center py-8 text-ink/70">No hay declaraciones registradas para este registro en el año {selectedYear}.</TableCell></TableRow>
                         ) : (
                           selectedEntityDjs.map((dj) => (
                             <TableRow key={dj.id}>
                               <TableCell className="font-medium">{dj.numerodj}</TableCell>
                               <TableCell>
-                                <div className="text-sm font-medium text-gray-900">{dj.escribano?.nombre}</div>
-                                <div className="text-xs text-gray-500">Mat. {dj.escribano?.matricula}</div>
+                                <div className="text-sm font-medium text-foreground">{dj.escribano?.nombre}</div>
+                                <div className="text-xs text-ink/70">Mat. {dj.escribano?.matricula}</div>
                               </TableCell>
                               <TableCell>{new Date(dj.fecha_acto).toLocaleDateString('es-AR')}</TableCell>
                               <TableCell className="text-orange-600">{new Date(dj.fecha_vto).toLocaleDateString('es-AR')}</TableCell>
                               <TableCell className="text-right font-semibold">{formatMoney(dj.total)}</TableCell>
                               <TableCell className="text-right whitespace-nowrap no-print">
-                                <Button variant="ghost" size="icon" onClick={() => { setViewingDj(dj); setIsViewDjModalOpen(true); }} title="Ver Detalle"><Eye className="w-4 h-4 text-gray-500" /></Button>
+                                <Button variant="ghost" size="icon" onClick={() => { setViewingDj(dj); setIsViewDjModalOpen(true); }} title="Ver Detalle"><Eye className="w-4 h-4 text-ink/70" /></Button>
                                 <Button variant="ghost" size="icon" onClick={() => {
                                   Swal.fire({ icon: 'info', title: 'Redirigiendo', text: 'Abriendo el módulo de Declaraciones para edición...', timer: 2000, showConfirmButton: false, allowOutsideClick: false, allowEscapeKey: false });
                                   router.push(`/${role.toLowerCase()}/declaraciones?registroId=${dj.registroId}`);
-                                }} title="Editar DJ (Redirige al módulo)"><Edit className="w-4 h-4 text-blue-600" /></Button>
+                                }} title="Editar DJ (Redirige al módulo)"><Edit className="w-4 h-4 text-wine" /></Button>
                               </TableCell>
                             </TableRow>
                           ))
@@ -364,34 +365,34 @@ export function RegistrosView({ role }: { role: 'ADMIN' | 'EMPLOYEE' }) {
         <DialogTitle className="sr-only">Ver Declaración Jurada</DialogTitle>
         <DialogContent className="w-[96vw] max-w-[96vw] sm:max-w-[95vw] lg:max-w-5xl h-[90vh] sm:h-[85vh] flex flex-col p-0 overflow-hidden bg-white gap-0 [&>button]:hidden">
           
-          <div className="flex justify-between items-center px-4 sm:px-6 py-3 sm:py-4 border-b bg-gray-50">
-            <h2 className="text-lg sm:text-2xl font-semibold text-gray-900">Detalle de Declaración Jurada</h2>
-            <button onClick={() => setIsViewDjModalOpen(false)} className="p-2 text-gray-500 hover:bg-gray-200 rounded-full transition-colors">
+          <div className="flex justify-between items-center px-4 sm:px-6 py-3 sm:py-4 border-b bg-muted">
+            <h2 className="text-lg sm:text-2xl font-semibold text-foreground">Detalle de Declaración Jurada</h2>
+            <button onClick={() => setIsViewDjModalOpen(false)} className="p-2 text-ink/70 hover:bg-ash/30 rounded-full transition-colors">
               <X className="w-6 h-6" />
             </button>
           </div>
 
           {viewingDj && (
-            <div className="flex-1 overflow-y-auto p-4 sm:p-6 bg-gray-50/30">
+            <div className="flex-1 overflow-y-auto p-4 sm:p-6 bg-muted/30">
               
               {/* Header Info */}
               <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
-                <Card className="shadow-sm border-gray-200 col-span-2"><CardContent className="p-5">
+                <Card className="shadow-sm border-border col-span-2"><CardContent className="p-5">
                   <div className="flex items-start gap-4">
                     <div className="bg-primary/10 p-3 rounded-full"><Building2 className="w-6 h-6 text-primary"/></div>
                     <div>
-                      <p className="text-sm font-medium text-gray-500 uppercase tracking-wider">Escribanía y Registro</p>
-                      <p className="text-xl font-bold text-gray-900 mt-1">{viewingDj.escribano?.nombre}</p>
-                      <p className="text-sm text-gray-600">Registro N° {viewingDj.registro?.numero} - Matrícula: {viewingDj.escribano?.matricula}</p>
+                      <p className="text-sm font-medium text-ink/70 uppercase tracking-wider">Escribanía y Registro</p>
+                      <p className="text-xl font-bold text-foreground mt-1">{viewingDj.escribano?.nombre}</p>
+                      <p className="text-sm text-ink">Registro N° {viewingDj.registro?.numero} - Matrícula: {viewingDj.escribano?.matricula}</p>
                     </div>
                   </div>
                 </CardContent></Card>
-                <Card className="shadow-sm border-gray-200"><CardContent className="p-5 flex flex-col justify-center">
+                <Card className="shadow-sm border-border"><CardContent className="p-5 flex flex-col justify-center">
                   <div className="flex justify-between items-start">
                     <div>
-                      <p className="text-sm font-medium text-gray-500 uppercase tracking-wider">DJ Número</p>
+                      <p className="text-sm font-medium text-ink/70 uppercase tracking-wider">DJ Número</p>
                       <p className="text-2xl font-black text-primary mt-1">{viewingDj.numerodj}</p>
-                      <p className="text-sm text-gray-600 mt-1">Cód: {viewingDj.codigodj || '-'}</p>
+                      <p className="text-sm text-ink mt-1">Cód: {viewingDj.codigodj || '-'}</p>
                     </div>
                     {viewingDj.fecha_pago ? (
                       <Badge className="bg-green-100 text-green-800 border-green-200 font-bold px-3 py-1">PAGADA</Badge>
@@ -404,9 +405,9 @@ export function RegistrosView({ role }: { role: 'ADMIN' | 'EMPLOYEE' }) {
 
               {/* Fechas */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 mb-6">
-                <div className="bg-white p-4 rounded-lg border border-gray-200 flex justify-between items-center shadow-sm">
-                  <span className="text-sm text-gray-500 font-medium">Fecha de Acto</span>
-                  <span className="font-semibold text-gray-900">{new Date(viewingDj.fecha_acto).toLocaleDateString('es-AR')}</span>
+                <div className="bg-white p-4 rounded-lg border border-border flex justify-between items-center shadow-sm">
+                  <span className="text-sm text-ink/70 font-medium">Fecha de Acto</span>
+                  <span className="font-semibold text-foreground">{new Date(viewingDj.fecha_acto).toLocaleDateString('es-AR')}</span>
                 </div>
                 <div className="bg-orange-50 p-4 rounded-lg border border-orange-100 flex justify-between items-center shadow-sm">
                   <span className="text-sm text-orange-600 font-medium">Fecha de Vencimiento</span>
@@ -422,9 +423,9 @@ export function RegistrosView({ role }: { role: 'ADMIN' | 'EMPLOYEE' }) {
               )}
 
               {/* Tabla de Actos (Read Only) */}
-              <Card className="shadow-sm border-gray-200 mb-6"><CardContent className="p-0">
+              <Card className="shadow-sm border-border mb-6"><CardContent className="p-0">
                 <Table>
-                  <TableHeader className="bg-gray-100"><TableRow>
+                  <TableHeader className="bg-secondary"><TableRow>
                     <TableHead>Código</TableHead><TableHead>Descripción del Trámite</TableHead>
                     <TableHead className="text-right">Monto Declarado</TableHead>
                     <TableHead className="text-right">Honorario Calc.</TableHead>
@@ -434,7 +435,7 @@ export function RegistrosView({ role }: { role: 'ADMIN' | 'EMPLOYEE' }) {
                       <TableRow key={index} className="bg-white">
                         <TableCell className="font-medium">{d.arancel?.codigo}</TableCell>
                         <TableCell>{d.arancel?.descripcion}</TableCell>
-                        <TableCell className="text-right text-gray-600">{formatMoney(d.monto)}</TableCell>
+                        <TableCell className="text-right text-ink">{formatMoney(d.monto)}</TableCell>
                         <TableCell className="text-right font-semibold text-primary">{formatMoney(d.arancelCalculado)}</TableCell>
                       </TableRow>
                     ))}
@@ -444,15 +445,15 @@ export function RegistrosView({ role }: { role: 'ADMIN' | 'EMPLOYEE' }) {
 
               {/* Liquidación Final (Read Only) */}
               <div className="flex flex-col md:flex-row justify-end gap-6">
-                <Card className="shadow-sm border-gray-200 md:w-96"><CardContent className="p-5 space-y-3">
-                  <h4 className="font-semibold text-gray-900 border-b pb-2 mb-3">Resumen de Liquidación</h4>
-                  <div className="flex justify-between text-sm"><span className="text-gray-600">Arancel Tipificado:</span><span className="font-medium text-gray-900">{formatMoney(viewingDj.aranceltip)}</span></div>
-                  <div className="flex justify-between text-sm"><span className="text-gray-600">Total Rubro A:</span><span className="font-medium text-gray-900">{formatMoney(viewingDj.rubroA)}</span></div>
-                  <div className="flex justify-between text-sm"><span className="text-gray-600">Aporte Col. (Rubro B 12%):</span><span className="font-medium text-gray-900">{formatMoney(viewingDj.rubroB)}</span></div>
-                  <div className="flex justify-between text-sm"><span className="text-gray-600">Caja Jubilación (Rubro C 7%):</span><span className="font-medium text-gray-900">{formatMoney(viewingDj.rubroC)}</span></div>
-                  <div className="flex justify-between text-sm"><span className="text-gray-600">Fijo (Rubro D):</span><span className="font-medium text-gray-900">{formatMoney(viewingDj.rubroD)}</span></div>
-                  <div className="h-px bg-gray-200 my-3"></div>
-                  <div className="flex justify-between items-center"><span className="text-lg font-bold text-gray-900">Total:</span><span className="text-2xl font-black text-primary">{formatMoney(viewingDj.total)}</span></div>
+                <Card className="shadow-sm border-border md:w-96"><CardContent className="p-5 space-y-3">
+                  <h4 className="font-semibold text-foreground border-b pb-2 mb-3">Resumen de Liquidación</h4>
+                  <div className="flex justify-between text-sm"><span className="text-ink">Arancel Tipificado:</span><span className="font-medium text-foreground">{formatMoney(viewingDj.aranceltip)}</span></div>
+                  <div className="flex justify-between text-sm"><span className="text-ink">Total Rubro A:</span><span className="font-medium text-foreground">{formatMoney(viewingDj.rubroA)}</span></div>
+                  <div className="flex justify-between text-sm"><span className="text-ink">Aporte Col. (Rubro B 12%):</span><span className="font-medium text-foreground">{formatMoney(viewingDj.rubroB)}</span></div>
+                  <div className="flex justify-between text-sm"><span className="text-ink">Caja Jubilación (Rubro C 7%):</span><span className="font-medium text-foreground">{formatMoney(viewingDj.rubroC)}</span></div>
+                  <div className="flex justify-between text-sm"><span className="text-ink">Fijo (Rubro D):</span><span className="font-medium text-foreground">{formatMoney(viewingDj.rubroD)}</span></div>
+                  <div className="h-px bg-ash/30 my-3"></div>
+                  <div className="flex justify-between items-center"><span className="text-lg font-bold text-foreground">Total:</span><span className="text-2xl font-black text-primary">{formatMoney(totalLiquidacion(viewingDj.total, viewingDj.rubroA, viewingDj.rubroB, viewingDj.rubroC, viewingDj.rubroD))}</span></div>
                 </CardContent></Card>
               </div>
 

@@ -9,7 +9,7 @@ datasource db {
 }
 
 model User {
-  id        String   @id @default(cuid())
+  id        String   @id @default(uuid())
   email     String   @unique
   name      String?
   password  String
@@ -38,7 +38,7 @@ model User {
 }
 
 model Escribano {
-  id        String   @id @default(cuid())
+  id        String   @id @default(uuid())
   nombre    String
   matricula String   @unique
   dni       String   @unique
@@ -61,7 +61,7 @@ model Escribano {
 }
 
 model Registro {
-  id        String   @id @default(cuid())
+  id        String   @id @default(uuid())
   numero    String   @unique
   direccion String
   localidad String
@@ -90,7 +90,7 @@ enum TipoCalculo {
 }
 
 model Arancel {
-  id String @id @default(cuid())
+  id String @id @default(uuid())
   codigoRenta String
   descripcion String
   tipoCalculo TipoCalculo @default(NORMAL)
@@ -113,7 +113,7 @@ model Arancel {
 }
 
 model ArancelRegla {
-  id String @id @default(cuid())
+  id String @id @default(uuid())
   tipo TipoRegla
   tipoCalculo TipoCalculo @default(NORMAL)
   minimo Float
@@ -132,7 +132,7 @@ model ArancelRegla {
 }
 
 model DeclaracionJurada {
-  id           String   @id @default(cuid())
+  id           String   @id @default(uuid())
   numerodj     String
   codigodj     String
   observaciones String?
@@ -168,7 +168,7 @@ model DeclaracionJurada {
 }
 
 model DetalleDeclaracion {
-  id                  String   @id @default(cuid())
+  id                  String   @id @default(uuid())
   monto               Float
   arancelCalculado    Float
 
@@ -183,7 +183,7 @@ model DetalleDeclaracion {
 }
 
 model DeclaracionVerificar {
-  id                String   @id @default(cuid())
+  id                String   @id @default(uuid())
   archivoOrigen     String
   nro_registro      Int
   cuit_escribano    String
@@ -226,7 +226,7 @@ model DeclaracionVerificar {
 }
 
 model ConfiguracionAporte {
-  id           String   @id @default(cuid())
+  id           String   @id @default(uuid())
   fechaInicio  DateTime
   fechaFin     DateTime
   montoA       Float

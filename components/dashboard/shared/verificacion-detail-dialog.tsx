@@ -10,8 +10,9 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import {
   FileText, Calendar, DollarSign, ListChecks, AlertTriangle, ChevronRight,
   X, CheckCircle, CheckCircle2, XCircle, XCircle as XCircleIcon, User,
-  Scale, Hash, TrendingUp, TrendingDown
+  Scale, Hash, TrendingUp, TrendingDown, AlertCircle, Info
 } from 'lucide-react';
+import { totalLiquidacion } from '@/lib/utils';
 import { ConfirmarAprobacionDialog } from './confirmar-aprobacion-dialog';
 
 interface UserBrief {
@@ -119,17 +120,24 @@ export function VerificacionDetailDialog({ open, onOpenChange, selectedItem, onU
       title: 'Rechazar Verificacion',
       html: `
         <div class="text-left">
-          <label class="block text-sm font-medium text-gray-700 mb-2">Indique el motivo del rechazo:</label>
-          <textarea id="observacion-rechazo" class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-red-500 focus:border-red-500" rows="4" placeholder="Describa las observaciones..."></textarea>
+          <label class="block text-sm font-medium text-ink mb-2">Indique el motivo del rechazo:</label>
+          <textarea id="observacion-rechazo" class="w-full px-3 py-2 border border-border rounded-md shadow-sm focus:ring-red-500 focus:border-red-500" rows="4" placeholder="Describa las observaciones..."></textarea>
         </div>
       `,
       icon: 'warning',
       showCancelButton: true,
       confirmButtonText: 'Confirmar Rechazo',
-      confirmButtonColor: '#dc2626',
+      confirmButtonColor: '#9c2941',
       cancelButtonText: 'Cancelar',
       allowOutsideClick: false,
       allowEscapeKey: false,
+      // Radix (dialog de detalle) deja <body> con pointer-events: none y el
+      // contenedor de Swal hereda ese valor: sin este estilo en línea los clics
+      // del modal de rechazo no llegan hasta cerrar el detalle.
+      didOpen: () => {
+        const container = Swal.getContainer() as HTMLElement | null;
+        if (container) container.style.pointerEvents = 'auto';
+      },
       preConfirm: () => {
         const input = document.getElementById('observacion-rechazo') as HTMLTextAreaElement;
         if (!input || !input.value.trim()) {
@@ -151,7 +159,7 @@ export function VerificacionDetailDialog({ open, onOpenChange, selectedItem, onU
       <DialogTitle className="sr-only">Detalle de Verificacion</DialogTitle>
       <DialogContent className="w-[96vw] max-w-[96vw] sm:max-w-[95vw] lg:max-w-5xl h-[90vh] sm:h-[85vh] flex flex-col p-0 overflow-hidden bg-white gap-0 [&>button]:hidden">
         {/* Header */}
-        <div className="flex justify-between items-center px-4 sm:px-6 py-3 sm:py-4 border-b bg-gray-800 flex-none">
+        <div className="flex justify-between items-center px-4 sm:px-6 py-3 sm:py-4 border-b bg-[#4c4c4e] flex-none">
           <h2 className="text-base sm:text-xl font-semibold text-white flex items-center gap-2">
             <FileText className="w-5 h-5" /> Detalle de Verificacion
           </h2>
@@ -161,33 +169,33 @@ export function VerificacionDetailDialog({ open, onOpenChange, selectedItem, onU
         </div>
 
         {selectedItem && (
-          <div ref={detailScrollRef} className="flex-1 overflow-y-auto p-4 sm:p-6 bg-gray-50/30">
+          <div ref={detailScrollRef} className="flex-1 overflow-y-auto p-4 sm:p-6 bg-muted/30">
             {/* Info Cards */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
               <Card className="shadow-sm">
                 <CardContent className="p-4">
-                  <p className="text-xs text-gray-500 uppercase mb-1">Escribano</p>
-                  <p className="font-bold text-gray-900">{selectedItem.nombre_oficial}</p>
-                  <p className="text-sm text-gray-600">CUIT: {selectedItem.cuit_escribano}</p>
+                  <p className="text-xs text-ink/70 uppercase mb-1">Escribano</p>
+                  <p className="font-bold text-foreground">{selectedItem.nombre_oficial}</p>
+                  <p className="text-sm text-ink">CUIT: {selectedItem.cuit_escribano}</p>
                 </CardContent>
               </Card>
               <Card className="shadow-sm">
                 <CardContent className="p-4">
-                  <p className="text-xs text-gray-500 uppercase mb-1">Registro / Fecha</p>
-                  <p className="font-bold text-gray-900">N° {selectedItem.nro_registro}</p>
-                  <p className="text-sm text-gray-600 flex items-center gap-1"><Calendar className="w-3 h-3" /> {selectedItem.fecha_acto}</p>
-                  <p className="text-xs text-gray-500 mt-2">DJ N° {selectedItem.nro_escritura} | Codigo: {selectedItem.codigo_dj}</p>
+                  <p className="text-xs text-ink/70 uppercase mb-1">Registro / Fecha</p>
+                  <p className="font-bold text-foreground">N° {selectedItem.nro_registro}</p>
+                  <p className="text-sm text-ink flex items-center gap-1"><Calendar className="w-3 h-3" /> {selectedItem.fecha_acto}</p>
+                  <p className="text-xs text-ink/70 mt-2">DJ N° {selectedItem.nro_escritura} | Codigo: {selectedItem.codigo_dj}</p>
                 </CardContent>
               </Card>
               <Card className="shadow-sm">
                 <CardContent className="p-4">
-                  <p className="text-xs text-gray-500 uppercase mb-1">Estado / Riesgo</p>
+                  <p className="text-xs text-ink/70 uppercase mb-1">Estado / Riesgo</p>
                   <div className="flex gap-2 mt-1">
                     {getEstadoBadge(selectedItem.estado)}
                     {getNivelBadge(selectedItem.nivelRiesgo)}
                   </div>
-                  <p className="text-xs text-gray-500 mt-2">Ano: {selectedItem.anio} | Pago: {selectedItem.tipo_pago}</p>
-                  {selectedItem.fecha_vto && <p className="text-xs text-gray-500">Vto: {selectedItem.fecha_vto}</p>}
+                  <p className="text-xs text-ink/70 mt-2">Ano: {selectedItem.anio} | Pago: {selectedItem.tipo_pago}</p>
+                  {selectedItem.fecha_vto && <p className="text-xs text-ink/70">Vto: {selectedItem.fecha_vto}</p>}
                 </CardContent>
               </Card>
             </div>
@@ -195,17 +203,17 @@ export function VerificacionDetailDialog({ open, onOpenChange, selectedItem, onU
             {/* Comparativa Arancelaria */}
             <Card className="shadow-sm mb-6">
               <CardContent className="p-5">
-                <h3 className="font-semibold text-gray-900 mb-4 flex items-center gap-2">
+                <h3 className="font-semibold text-foreground mb-4 flex items-center gap-2">
                   <DollarSign className="w-4 h-4" /> Comparativa Arancelaria
                 </h3>
                 <div className="grid grid-cols-3 gap-4 text-center">
-                  <div className="bg-blue-50 p-4 rounded-lg">
-                    <p className="text-sm text-blue-600">Arancel Declarado (PDF)</p>
-                    <p className="text-2xl font-bold text-blue-800">{formatMoney(selectedItem.arancel_tip)}</p>
+                  <div className="bg-wine/5 p-4 rounded-lg">
+                    <p className="text-sm text-wine">Arancel Declarado (PDF)</p>
+                    <p className="text-2xl font-bold text-wine">{formatMoney(selectedItem.arancel_tip)}</p>
                   </div>
-                  <div className="bg-purple-50 p-4 rounded-lg">
-                    <p className="text-sm text-purple-600">Arancel Calculado (Sistema)</p>
-                    <p className="text-2xl font-bold text-purple-800">{formatMoney(selectedItem.arancel_calculado)}</p>
+                  <div className="bg-ink/5 p-4 rounded-lg">
+                    <p className="text-sm text-ink">Arancel Calculado (Sistema)</p>
+                    <p className="text-2xl font-bold text-ink">{formatMoney(selectedItem.arancel_calculado)}</p>
                   </div>
                   <div className={`p-4 rounded-lg ${selectedItem.nivelRiesgo === 'ROJO' ? 'bg-red-50' : selectedItem.nivelRiesgo === 'AMARILLO' ? 'bg-yellow-50' : 'bg-green-50'}`}>
                     <p className={`text-sm ${selectedItem.nivelRiesgo === 'ROJO' ? 'text-red-600' : selectedItem.nivelRiesgo === 'AMARILLO' ? 'text-yellow-600' : 'text-green-600'}`}>Diferencia</p>
@@ -220,12 +228,12 @@ export function VerificacionDetailDialog({ open, onOpenChange, selectedItem, onU
             {/* Detalle de Actos */}
             <Card className="shadow-sm mb-6">
               <CardContent className="p-5">
-                <h3 className="font-semibold text-gray-900 mb-4 flex items-center gap-2">
+                <h3 className="font-semibold text-foreground mb-4 flex items-center gap-2">
                   <ListChecks className="w-4 h-4" /> Detalle de Actos
                 </h3>
                 {parseDetalles(selectedItem.detalles_arancel).length > 0 ? (
                   <Table>
-                    <TableHeader className="bg-gray-100">
+                    <TableHeader className="bg-secondary">
                       <TableRow>
                         <TableHead>Codigo</TableHead>
                         <TableHead>Descripcion del Tramite</TableHead>
@@ -238,14 +246,14 @@ export function VerificacionDetailDialog({ open, onOpenChange, selectedItem, onU
                         <TableRow key={index} className="bg-white">
                           <TableCell className="font-medium">{d.arancelCodigo || d.codigo}</TableCell>
                           <TableCell>{d.descripcion}</TableCell>
-                          <TableCell className="text-right text-gray-600">{formatMoney(d.monto)}</TableCell>
+                          <TableCell className="text-right text-ink">{formatMoney(d.monto)}</TableCell>
                           <TableCell className="text-right font-semibold text-primary">{formatMoney(d.arancelCalculado)}</TableCell>
                         </TableRow>
                       ))}
                     </TableBody>
                   </Table>
                 ) : (
-                  <p className="text-sm text-gray-500 text-center py-4">Sin detalles de actos disponibles.</p>
+                  <p className="text-sm text-ink/70 text-center py-4">Sin detalles de actos disponibles.</p>
                 )}
               </CardContent>
             </Card>
@@ -257,19 +265,19 @@ export function VerificacionDetailDialog({ open, onOpenChange, selectedItem, onU
                 return (
                   <Card className="shadow-sm mb-6">
                     <CardContent className="p-5">
-                      <h3 className="font-semibold text-gray-900 mb-4 flex items-center gap-2">
+                      <h3 className="font-semibold text-foreground mb-4 flex items-center gap-2">
                         <Scale className="w-4 h-4" /> Análisis de Observaciones
                       </h3>
 
                       {/* Etapa 1: Intención Jurídica */}
                       {pln.intencion_juridica?.intencion_detectada && (
-                        <div className="mb-4 p-3 bg-purple-50 rounded-lg border border-purple-200">
+                        <div className="mb-4 p-3 bg-ink/5 rounded-lg border border-ink/20">
                           <div className="flex items-center gap-2 mb-1">
-                            <span className="font-medium text-purple-900 text-sm">Eje 1: Intención Jurídica</span>
-                            <Badge className="bg-purple-600 text-white text-xs">
+                            <span className="font-medium text-ink text-sm">Eje 1: Intención Jurídica</span>
+                            <Badge className="bg-ink text-white text-xs">
                               {pln.intencion_juridica.intencion_detectada}
                             </Badge>
-                            <Badge className="bg-blue-600 text-white text-xs">
+                            <Badge className="bg-wine text-white text-xs">
                               {(pln.intencion_juridica.confianza * 100).toFixed(0)}%
                             </Badge>
                           </div>
@@ -317,7 +325,7 @@ export function VerificacionDetailDialog({ open, onOpenChange, selectedItem, onU
                                     }
                                     {m.diferencia_porcentual > 0 ? '+' : ''}{m.diferencia_porcentual}%
                                   </p>
-                                ) : <p className="text-gray-400">—</p>}
+                                ) : <p className="text-ash">—</p>}
                               </div>
                               <div className="col-span-2 sm:col-span-4 border-t border-green-200 pt-2 mt-1">
                                 <p className="text-xs text-green-600">Total en Pesos</p>
@@ -332,12 +340,12 @@ export function VerificacionDetailDialog({ open, onOpenChange, selectedItem, onU
 
                       {/* Etapa 3: Multiplicadores */}
                       {pln.multiplicadores?.cantidad_extraida > 0 && (
-                        <div className="p-3 bg-blue-50 rounded-lg border border-blue-200">
+                        <div className="p-3 bg-wine/5 rounded-lg border border-wine/20">
                           <div className="flex items-center gap-2">
-                            <Hash className="w-4 h-4 text-blue-600" />
-                            <span className="font-medium text-blue-900 text-sm">Eje 3: Multiplicadores</span>
+                            <Hash className="w-4 h-4 text-wine" />
+                            <span className="font-medium text-wine text-sm">Eje 3: Multiplicadores</span>
                           </div>
-                          <p className="text-sm text-blue-800 mt-1">
+                          <p className="text-sm text-wine mt-1">
                             {pln.multiplicadores.entidad}: {pln.multiplicadores.fuente}
                           </p>
                         </div>
@@ -350,11 +358,11 @@ export function VerificacionDetailDialog({ open, onOpenChange, selectedItem, onU
                 return (
                   <Card className="shadow-sm mb-6">
                     <CardContent className="p-5">
-                      <h3 className="font-semibold text-gray-900 mb-2 flex items-center gap-2">
+                      <h3 className="font-semibold text-foreground mb-2 flex items-center gap-2">
                         <FileText className="w-4 h-4" /> Observaciones
                       </h3>
-                      <div className="bg-gray-50 border border-gray-200 rounded-lg p-3">
-                        <p className="text-sm text-gray-700 whitespace-pre-wrap">{selectedItem.observaciones}</p>
+                      <div className="bg-muted border border-border rounded-lg p-3">
+                        <p className="text-sm text-ink whitespace-pre-wrap">{selectedItem.observaciones}</p>
                       </div>
                     </CardContent>
                   </Card>
@@ -365,33 +373,33 @@ export function VerificacionDetailDialog({ open, onOpenChange, selectedItem, onU
 
             {/* Resumen de Liquidacion */}
             <div className="flex justify-end mb-6">
-              <Card className="shadow-sm border-gray-200 md:w-96">
+              <Card className="shadow-sm border-border md:w-96">
                 <CardContent className="p-5 space-y-3">
-                  <h4 className="font-semibold text-gray-900 border-b pb-2 mb-3">Resumen de Liquidacion</h4>
+                  <h4 className="font-semibold text-foreground border-b pb-2 mb-3">Resumen de Liquidacion</h4>
                   <div className="flex justify-between text-sm">
-                    <span className="text-gray-600">Arancel Tipificado:</span>
-                    <span className="font-medium text-gray-900">{formatMoney(selectedItem.arancel_tip)}</span>
+                    <span className="text-ink">Arancel Tipificado:</span>
+                    <span className="font-medium text-foreground">{formatMoney(selectedItem.arancel_tip)}</span>
                   </div>
                   <div className="flex justify-between text-sm">
-                    <span className="text-gray-600">Total Rubro A:</span>
-                    <span className="font-medium text-gray-900">{formatMoney(selectedItem.rubroA)}</span>
+                    <span className="text-ink">Total Rubro A:</span>
+                    <span className="font-medium text-foreground">{formatMoney(selectedItem.rubroA)}</span>
                   </div>
                   <div className="flex justify-between text-sm">
-                    <span className="text-gray-600">Aporte Col. (Rubro B 12%):</span>
-                    <span className="font-medium text-gray-900">{formatMoney(selectedItem.rubroB)}</span>
+                    <span className="text-ink">Aporte Col. (Rubro B 12%):</span>
+                    <span className="font-medium text-foreground">{formatMoney(selectedItem.rubroB)}</span>
                   </div>
                   <div className="flex justify-between text-sm">
-                    <span className="text-gray-600">Caja Jubilacion (Rubro C 7%):</span>
-                    <span className="font-medium text-gray-900">{formatMoney(selectedItem.rubroC)}</span>
+                    <span className="text-ink">Caja Jubilacion (Rubro C 7%):</span>
+                    <span className="font-medium text-foreground">{formatMoney(selectedItem.rubroC)}</span>
                   </div>
                   <div className="flex justify-between text-sm">
-                    <span className="text-gray-600">Fijo (Rubro D):</span>
-                    <span className="font-medium text-gray-900">{formatMoney(selectedItem.rubroD)}</span>
+                    <span className="text-ink">Fijo (Rubro D):</span>
+                    <span className="font-medium text-foreground">{formatMoney(selectedItem.rubroD)}</span>
                   </div>
-                  <div className="h-px bg-gray-200 my-3"></div>
+                  <div className="h-px bg-ash/30 my-3"></div>
                   <div className="flex justify-between items-center">
-                    <span className="text-lg font-bold text-gray-900">Total:</span>
-                    <span className="text-2xl font-black text-primary">{formatMoney(selectedItem.total_general)}</span>
+                    <span className="text-lg font-bold text-foreground">Total:</span>
+                    <span className="text-2xl font-black text-primary">{formatMoney(totalLiquidacion(selectedItem.total_general, selectedItem.rubroA, selectedItem.rubroB, selectedItem.rubroC, selectedItem.rubroD))}</span>
                   </div>
                 </CardContent>
               </Card>
@@ -401,43 +409,82 @@ export function VerificacionDetailDialog({ open, onOpenChange, selectedItem, onU
             {selectedItem.motivos_riesgo && selectedItem.motivos_riesgo !== 'Validacion Exitosa' && (
               <Card className="shadow-sm border-red-200 mb-6">
                 <CardContent className="p-5">
-                  <h3 className="font-semibold text-red-800 mb-3 flex items-center gap-2">
+                  <h3 className="font-semibold text-red-800 mb-4 flex items-center gap-2">
                     <AlertTriangle className="w-4 h-4" /> Motivos de Riesgo
+                    <span className="text-[10px] font-bold bg-red-600 text-white px-2 py-0.5 rounded-full">
+                      {selectedItem.motivos_riesgo.split(' | ').length}
+                    </span>
                   </h3>
-                  <div className="bg-red-50 border border-red-200 rounded-lg p-4">
-                    <ul className="space-y-2">
-                      {selectedItem.motivos_riesgo.split(' | ').map((motivo, idx) => {
-                        const isError = motivo.toLowerCase().includes('inconsistencia critica') || motivo.toLowerCase().includes('identidad no autorizada') || motivo.toLowerCase().includes('duplicidad');
-                        const isWarning = motivo.toLowerCase().includes('inconsistencia moderada') || motivo.toLowerCase().includes('sobre-aporte');
-                        const isInfo = motivo.toLowerCase().includes('diferencia explicada');
-                        let dotColor = 'text-red-500';
-                        let bgShade = 'bg-red-100/50';
-                        if (isWarning) { dotColor = 'text-yellow-500'; bgShade = 'bg-yellow-100/50'; }
-                        if (isInfo) { dotColor = 'text-blue-500'; bgShade = 'bg-blue-100/50'; }
-                        return (
-                          <li key={idx} className={`text-sm rounded-md p-2 ${bgShade}`}>
-                            <div className="flex items-start gap-2">
-                              <span className={`${dotColor} mt-1`}>●</span>
-                              <span className="text-gray-800">{motivo}</span>
+                  <ul className="space-y-3">
+                    {selectedItem.motivos_riesgo.split(' | ').map((motivo, idx) => {
+                      const lower = motivo.toLowerCase();
+                      const tipo =
+                        lower.includes('inconsistencia critica') || lower.includes('identidad no autorizada') || lower.includes('duplicidad')
+                          ? 'critico'
+                          : lower.includes('inconsistencia moderada') || lower.includes('sobre-aporte')
+                            ? 'moderado'
+                            : lower.includes('diferencia explicada')
+                              ? 'info'
+                              : 'critico';
+                      const estilos = {
+                        critico: {
+                          caja: 'bg-red-50/70 border-red-200',
+                          icono: 'text-red-600',
+                          titulo: 'text-red-900',
+                          badge: 'bg-red-100 text-red-700',
+                          etiqueta: 'Critico',
+                          Icono: AlertCircle,
+                        },
+                        moderado: {
+                          caja: 'bg-amber-50/70 border-amber-200',
+                          icono: 'text-amber-500',
+                          titulo: 'text-amber-900',
+                          badge: 'bg-amber-100 text-amber-700',
+                          etiqueta: 'Moderado',
+                          Icono: AlertTriangle,
+                        },
+                        info: {
+                          caja: 'bg-wine/5 border-wine/20',
+                          icono: 'text-wine',
+                          titulo: 'text-wine',
+                          badge: 'bg-wine/10 text-wine',
+                          etiqueta: 'Info',
+                          Icono: Info,
+                        },
+                      }[tipo];
+                      // "Titulo (contexto): detalle..." -> titulo en negrita + detalle debajo
+                      const sep = motivo.indexOf(':');
+                      const titulo = sep > 0 ? motivo.slice(0, sep).trim() : motivo;
+                      const detalle = sep > 0 ? motivo.slice(sep + 1).trim() : '';
+                      return (
+                        <li key={idx} className={`rounded-lg border p-3.5 flex gap-3 items-start ${estilos.caja}`}>
+                          <estilos.Icono className={`w-4 h-4 mt-0.5 shrink-0 ${estilos.icono}`} />
+                          <div className="min-w-0 flex-1">
+                            <div className="flex items-center gap-2 flex-wrap">
+                              <span className={`text-sm font-semibold ${estilos.titulo}`}>{titulo}</span>
+                              <span className={`text-[10px] font-bold uppercase tracking-wide px-1.5 py-0.5 rounded-full ${estilos.badge}`}>
+                                {estilos.etiqueta}
+                              </span>
                             </div>
-                          </li>
-                        );
-                      })}
-                    </ul>
-                  </div>
+                            {detalle && <p className="text-sm text-ink/75 mt-1 leading-relaxed break-words">{detalle}</p>}
+                          </div>
+                        </li>
+                      );
+                    })}
+                  </ul>
                 </CardContent>
               </Card>
             )}
 
             {/* Observacion (para rechazadas) */}
             {selectedItem.observacion && (
-              <Card className="shadow-sm border-gray-300 mb-6 bg-gray-50">
+              <Card className="shadow-sm border-border mb-6 bg-muted">
                 <CardContent className="p-5">
-                  <h3 className="font-semibold text-gray-700 mb-2 flex items-center gap-2">
+                  <h3 className="font-semibold text-ink mb-2 flex items-center gap-2">
                     <XCircleIcon className="w-4 h-4 text-red-500" /> Observaciones del Rechazo
                   </h3>
-                  <div className="bg-white border border-gray-200 rounded-lg p-3">
-                    <p className="text-sm text-gray-700 whitespace-pre-wrap">{selectedItem.observacion}</p>
+                  <div className="bg-white border border-border rounded-lg p-3">
+                    <p className="text-sm text-ink whitespace-pre-wrap">{selectedItem.observacion}</p>
                   </div>
                 </CardContent>
               </Card>
@@ -446,15 +493,15 @@ export function VerificacionDetailDialog({ open, onOpenChange, selectedItem, onU
             {/* Informacion de Auditoria (usuarios) */}
             <Card className="shadow-sm mb-6">
               <CardContent className="p-5">
-                <h3 className="font-semibold text-gray-900 mb-3 flex items-center gap-2">
+                <h3 className="font-semibold text-foreground mb-3 flex items-center gap-2">
                   <User className="w-4 h-4" /> Auditoria de Cambios
                 </h3>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   {selectedItem.createdBy && (
-                    <div className="bg-blue-50 p-3 rounded-lg">
-                      <p className="text-xs text-blue-600 uppercase font-medium mb-1">Creado por</p>
-                      <p className="text-sm font-semibold text-gray-900">{selectedItem.createdBy.name || selectedItem.createdBy.email}</p>
-                      <p className="text-xs text-gray-500">{selectedItem.createdBy.email}</p>
+                    <div className="bg-wine/5 p-3 rounded-lg">
+                      <p className="text-xs text-wine uppercase font-medium mb-1">Creado por</p>
+                      <p className="text-sm font-semibold text-foreground">{selectedItem.createdBy.name || selectedItem.createdBy.email}</p>
+                      <p className="text-xs text-ink/70">{selectedItem.createdBy.email}</p>
                     </div>
                   )}
                   {selectedItem.updatedBy && (
@@ -462,8 +509,8 @@ export function VerificacionDetailDialog({ open, onOpenChange, selectedItem, onU
                       <p className={`text-xs uppercase font-medium mb-1 ${selectedItem.estado === 'RECHAZADA' ? 'text-red-600' : 'text-green-600'}`}>
                         {selectedItem.estado === 'RECHAZADA' ? 'Rechazado por' : 'Aprobado por'}
                       </p>
-                      <p className="text-sm font-semibold text-gray-900">{selectedItem.updatedBy.name || selectedItem.updatedBy.email}</p>
-                      <p className="text-xs text-gray-500">{selectedItem.updatedBy.email}</p>
+                      <p className="text-sm font-semibold text-foreground">{selectedItem.updatedBy.name || selectedItem.updatedBy.email}</p>
+                      <p className="text-xs text-ink/70">{selectedItem.updatedBy.email}</p>
                     </div>
                   )}
                 </div>
@@ -486,10 +533,10 @@ export function VerificacionDetailDialog({ open, onOpenChange, selectedItem, onU
 
         {/* Footer con info del PDF */}
         {selectedItem && (
-          <div className="flex-none border-t bg-gray-50 px-4 sm:px-6 py-3 flex items-center justify-between">
+          <div className="flex-none border-t bg-muted px-4 sm:px-6 py-3 flex items-center justify-between">
             <div className="flex items-center gap-2 min-w-0">
               <FileText className="w-4 h-4 text-red-500 shrink-0" />
-              <span className="text-sm text-gray-600 truncate">{selectedItem.archivoOrigen}</span>
+              <span className="text-sm text-ink truncate">{selectedItem.archivoOrigen}</span>
             </div>
             <div className="flex items-center gap-2 shrink-0">
               {selectedItem.pdfPath && (
@@ -497,7 +544,7 @@ export function VerificacionDetailDialog({ open, onOpenChange, selectedItem, onU
                   <FileText className="w-3.5 h-3.5 mr-1" /> Abrir PDF
                 </Button>
               )}
-              <span className="text-xs text-gray-400">{new Date(selectedItem.createdAt).toLocaleString('es-AR')}</span>
+              <span className="text-xs text-ash">{new Date(selectedItem.createdAt).toLocaleString('es-AR')}</span>
             </div>
           </div>
         )}

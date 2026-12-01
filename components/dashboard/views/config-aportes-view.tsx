@@ -18,7 +18,7 @@ const formatMoney = (val: number) =>
 const CATEGORIAS = ['A', 'B', 'C', 'D'] as const;
 const COLOR_CAT: Record<string, string> = {
   A: 'bg-green-100 text-green-800 border-green-200',
-  B: 'bg-blue-100 text-blue-800 border-blue-200',
+  B: 'bg-wine/10 text-wine border-wine/20',
   C: 'bg-amber-100 text-amber-800 border-amber-200',
   D: 'bg-red-100 text-red-800 border-red-200',
 };
@@ -119,11 +119,11 @@ export function ConfigAportesView({ role }: { role: 'ADMIN' }) {
   return (
     <DashboardLayout role={role} title="Configuracion de Aportes por Categoria">
       <Card className="border-0 shadow-sm">
-        <CardHeader className="px-4 sm:px-6 py-4 border-b border-gray-100">
+        <CardHeader className="px-4 sm:px-6 py-4 border-b border-border/50">
           <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
             <div>
               <CardTitle className="text-lg">Historial de Configuraciones</CardTitle>
-              <p className="text-sm text-gray-500 mt-1">Define los montos minimos de aporte por categoria y periodo</p>
+              <p className="text-sm text-ink/70 mt-1">Define los montos minimos de aporte por categoria y periodo</p>
             </div>
             <div className="flex gap-2">
               <Button variant="outline" size="icon" onClick={fetchConfigs} title="Recargar">
@@ -142,7 +142,7 @@ export function ConfigAportesView({ role }: { role: 'ADMIN' }) {
           ) : (
             <div className="overflow-x-auto">
               <Table>
-                <TableHeader className="bg-gray-50/50">
+                <TableHeader className="bg-muted/50">
                   <TableRow>
                     <TableHead>Periodo</TableHead>
                     {CATEGORIAS.map(cat => (
@@ -156,8 +156,8 @@ export function ConfigAportesView({ role }: { role: 'ADMIN' }) {
                 <TableBody>
                   {configs.length === 0 ? (
                     <TableRow>
-                      <TableCell colSpan={6} className="text-center py-12 text-gray-500">
-                        <DollarSign className="w-8 h-8 mx-auto mb-2 text-gray-300" />
+                      <TableCell colSpan={6} className="text-center py-12 text-ink/70">
+                        <DollarSign className="w-8 h-8 mx-auto mb-2 text-ash" />
                         <p>No hay configuraciones registradas</p>
                         <p className="text-sm">Crea la primera configuracion para comenzar</p>
                       </TableCell>
@@ -167,7 +167,7 @@ export function ConfigAportesView({ role }: { role: 'ADMIN' }) {
                       <TableRow key={config.id}>
                         <TableCell>
                           <div className="flex items-center gap-2">
-                            <Calendar className="w-4 h-4 text-gray-400" />
+                            <Calendar className="w-4 h-4 text-ash" />
                             <div>
                               <p className="font-medium text-sm">
                                 {new Date(config.fechaInicio).toLocaleDateString('es-AR')} - {new Date(config.fechaFin).toLocaleDateString('es-AR')}
@@ -182,7 +182,7 @@ export function ConfigAportesView({ role }: { role: 'ADMIN' }) {
                         ))}
                         <TableCell className="text-right whitespace-nowrap">
                           <Button variant="ghost" size="icon" onClick={() => handleOpenModal(config)}>
-                            <Edit className="w-4 h-4 text-blue-600" />
+                            <Edit className="w-4 h-4 text-wine" />
                           </Button>
                           <Button variant="ghost" size="icon" onClick={() => handleDelete(config.id)}>
                             <Trash2 className="w-4 h-4 text-red-600" />
@@ -220,7 +220,7 @@ export function ConfigAportesView({ role }: { role: 'ADMIN' }) {
             </div>
 
             <div className="border-t pt-4">
-              <p className="text-sm font-semibold text-gray-700 mb-3">Montos Minimos por Categoria</p>
+              <p className="text-sm font-semibold text-ink mb-3">Montos Minimos por Categoria</p>
               <div className="grid grid-cols-2 gap-4">
                 {CATEGORIAS.map(cat => (
                   <div key={cat} className="space-y-2">

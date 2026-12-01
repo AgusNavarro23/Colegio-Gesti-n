@@ -14,6 +14,7 @@ import Swal from 'sweetalert2';
 import { Search, Plus, Minus, Trash2, Loader2, RefreshCcw, User, CheckCircle2, X, Edit, Eye, FilterX, CreditCard, Building2, Printer, CalendarDays, Download } from 'lucide-react';
 import { Label } from '@/components/ui/label';
 import { feriados } from '@/lib/feriados';
+import { totalLiquidacion } from '@/lib/utils';
 import * as XLSX from 'xlsx';
 
 const addBusinessDays = (startDate: Date, daysToAdd: number) => {
@@ -563,18 +564,18 @@ export function DeclaracionesView({ role }: { role: 'ADMIN' | 'EMPLOYEE' }) {
         <head>
           <title>Reporte de Recaudación Diaria</title>
           <style>
-            body { font-family: Arial, sans-serif; padding: 20px; color: #333; line-height: 1.5; }
-            .header { border-bottom: 2px solid #2563eb; padding-bottom: 10px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: flex-end; }
-            .header h1 { margin: 0; color: #2563eb; font-size: 24px; }
+            body { font-family: Arial, sans-serif; padding: 20px; color: #4c4c4e; line-height: 1.5; }
+            .header { border-bottom: 2px solid #771f3f; padding-bottom: 10px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: flex-end; }
+            .header h1 { margin: 0; color: #771f3f; font-size: 24px; }
             table { width: 100%; border-collapse: collapse; margin-bottom: 25px; font-size: 14px; }
-            th, td { border: 1px solid #e5e7eb; padding: 10px; text-align: left; }
-            th { background-color: #f3f4f6; font-weight: bold; color: #374151; }
+            th, td { border: 1px solid #d6d6d7; padding: 10px; text-align: left; }
+            th { background-color: #f2f2f3; font-weight: bold; color: #4c4c4e; }
             .text-right { text-align: right; }
             .font-bold { font-weight: bold; }
             .text-green-700 { color: #15803d; }
-            .summary { width: 350px; float: right; background: #eff6ff; border: 1px solid #bfdbfe; padding: 20px; border-radius: 8px; }
+            .summary { width: 350px; float: right; background: #f9f1f4; border: 1px solid #d9b3c0; padding: 20px; border-radius: 8px; }
             .summary-row { display: flex; justify-content: space-between; margin-bottom: 10px; font-size: 15px; }
-            .summary-total { font-size: 18px; font-weight: bold; border-top: 2px solid #93c5fd; padding-top: 15px; margin-top: 15px; color: #1e3a8a; }
+            .summary-total { font-size: 18px; font-weight: bold; border-top: 2px solid #d9b3c0; padding-top: 15px; margin-top: 15px; color: #771f3f; }
             .clear { clear: both; }
           </style>
         </head>
@@ -582,7 +583,7 @@ export function DeclaracionesView({ role }: { role: 'ADMIN' | 'EMPLOYEE' }) {
           <div class="header">
             <div>
               <h1>Reporte de Recaudación Diaria</h1>
-              <p style="margin: 5px 0 0 0; color: #6b7280;">Detalle de Declaraciones Juradas Pagadas</p>
+              <p style="margin: 5px 0 0 0; color: #4c4c4e;">Detalle de Declaraciones Juradas Pagadas</p>
             </div>
             <div style="text-align: right;">
               <p style="margin: 0; font-size: 18px;">Fecha: <strong>${new Date(dailyReportDate + 'T00:00:00').toLocaleDateString('es-AR')}</strong></p>
@@ -605,9 +606,9 @@ export function DeclaracionesView({ role }: { role: 'ADMIN' | 'EMPLOYEE' }) {
           </table>
 
           <div class="summary">
-            <h3 style="margin-top: 0; margin-bottom: 15px; color: #1e3a8a;">Resumen del Día</h3>
-            <div class="summary-row"><span style="color: #1e40af;">DJ Pagadas:</span> <strong>${dailyPaidDjs.length}</strong></div>
-            <div class="summary-row"><span style="color: #1e40af;">Total Recaudado (Colegio):</span> <strong>${formatMoney(dailyTotalColegio)}</strong></div>
+            <h3 style="margin-top: 0; margin-bottom: 15px; color: #771f3f;">Resumen del Día</h3>
+            <div class="summary-row"><span style="color: #771f3f;">DJ Pagadas:</span> <strong>${dailyPaidDjs.length}</strong></div>
+            <div class="summary-row"><span style="color: #771f3f;">Total Recaudado (Colegio):</span> <strong>${formatMoney(dailyTotalColegio)}</strong></div>
             <div class="summary-row summary-total"><span>Total Ingresos Generales:</span> <span>${formatMoney(dailyTotalLiquidado)}</span></div>
           </div>
           <div class="clear"></div>
@@ -645,11 +646,11 @@ export function DeclaracionesView({ role }: { role: 'ADMIN' | 'EMPLOYEE' }) {
   return (
     <DashboardLayout role={role} title="Declaraciones Juradas">
       <Card className="border-0 shadow-sm flex flex-col min-h-[60vh] lg:h-[calc(100vh-12rem)]">
-        <CardHeader className="px-4 sm:px-6 py-4 border-b border-gray-100 flex-none">
+        <CardHeader className="px-4 sm:px-6 py-4 border-b border-border/50 flex-none">
           <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
             <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3 sm:gap-4 w-full sm:w-auto min-w-0">
               <div className="relative w-full sm:w-72">
-                <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-gray-500" />
+                <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-ink/70" />
                 <Input placeholder="Buscar por Nº DJ..." className="pl-9 focus-visible:ring-primary" value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} />
               </div>
               {(urlFilterRegistro || urlFilterEscribano) && (
@@ -662,11 +663,11 @@ export function DeclaracionesView({ role }: { role: 'ADMIN' | 'EMPLOYEE' }) {
             <div className="flex flex-wrap gap-2 w-full sm:w-auto">
                 <Button variant="outline" size="icon" className="shrink-0" onClick={fetchData}><RefreshCcw className={`w-4 h-4 ${isLoading ? 'animate-spin' : ''}`} /></Button>
                 
-                <Button onClick={() => setIsExcelModalOpen(true)} className="gap-2 bg-amber-600 hover:bg-amber-700 text-white w-full sm:w-auto">
+                <Button onClick={() => setIsExcelModalOpen(true)} className="gap-2 bg-primary hover:bg-primary/90 text-white w-full sm:w-auto">
                   <Download className="w-4 h-4" /> Descargar Excel
                 </Button>
 
-                <Button onClick={() => setIsDailyReportModalOpen(true)} className="gap-2 bg-blue-600 hover:bg-blue-700 text-white w-full sm:w-auto">
+                <Button onClick={() => setIsDailyReportModalOpen(true)} className="gap-2 bg-wine hover:bg-wine text-white w-full sm:w-auto">
                   <CalendarDays className="w-4 h-4" /> Reporte Diario
                 </Button>
 
@@ -687,7 +688,7 @@ export function DeclaracionesView({ role }: { role: 'ADMIN' | 'EMPLOYEE' }) {
           ) : (
             <div className="overflow-x-auto">
             <Table>
-              <TableHeader className="bg-gray-50">
+              <TableHeader className="bg-muted">
                 <TableRow>
                   <TableHead>Nº DJ</TableHead>
                   <TableHead>Registro / Escribano</TableHead>
@@ -699,11 +700,11 @@ export function DeclaracionesView({ role }: { role: 'ADMIN' | 'EMPLOYEE' }) {
               </TableHeader>
               <TableBody>
                 {currentDeclaraciones.map(item => (
-                  <TableRow key={item.id} className="hover:bg-gray-50">
+                  <TableRow key={item.id} className="hover:bg-muted">
                     <TableCell className="font-medium"><Badge variant="outline" className="bg-white">{item.numerodj}</Badge></TableCell>
                     <TableCell>
-                      <div className="text-sm font-medium text-gray-900">Reg. {item.registro?.numero}</div>
-                      <div className="text-xs text-gray-500">{item.escribano?.nombre}</div>
+                      <div className="text-sm font-medium text-foreground">Reg. {item.registro?.numero}</div>
+                      <div className="text-xs text-ink/70">{item.escribano?.nombre}</div>
                     </TableCell>
                     <TableCell>{new Date(item.fecha_acto).toLocaleDateString('es-AR')}</TableCell>
                     
@@ -715,16 +716,16 @@ export function DeclaracionesView({ role }: { role: 'ADMIN' | 'EMPLOYEE' }) {
                       )}
                     </TableCell>
 
-                    <TableCell className="text-right font-bold text-gray-900">{formatMoney(item.total)}</TableCell>
+                    <TableCell className="text-right font-bold text-foreground">{formatMoney(item.total)}</TableCell>
                     <TableCell className="text-right whitespace-nowrap">
-                        <Button variant="ghost" size="icon" onClick={() => {setViewingItem(item); setIsViewModalOpen(true);}} title="Ver DJ"><Eye className="w-4 h-4 text-gray-500" /></Button>
-                        <Button variant="ghost" size="icon" onClick={() => handleEdit(item)} title="Editar"><Edit className="w-4 h-4 text-blue-600" /></Button>
+                        <Button variant="ghost" size="icon" onClick={() => {setViewingItem(item); setIsViewModalOpen(true);}} title="Ver DJ"><Eye className="w-4 h-4 text-ink/70" /></Button>
+                        <Button variant="ghost" size="icon" onClick={() => handleEdit(item)} title="Editar"><Edit className="w-4 h-4 text-wine" /></Button>
                         <Button variant="ghost" size="icon" onClick={() => handleDelete(item.id)} title="Eliminar"><Trash2 className="w-4 h-4 text-red-600" /></Button>
                     </TableCell>
                   </TableRow>
                 ))}
                 {currentDeclaraciones.length === 0 && (
-                  <TableRow><TableCell colSpan={6} className="text-center py-8 text-gray-500">No hay declaraciones registradas.</TableCell></TableRow>
+                  <TableRow><TableCell colSpan={6} className="text-center py-8 text-ink/70">No hay declaraciones registradas.</TableCell></TableRow>
                 )}
               </TableBody>
             </Table>
@@ -746,7 +747,7 @@ export function DeclaracionesView({ role }: { role: 'ADMIN' | 'EMPLOYEE' }) {
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
-              <Download className="w-5 h-5 text-amber-600" />
+              <Download className="w-5 h-5 text-primary" />
               Descargar Declaraciones en Excel
             </DialogTitle>
             <DialogDescription>
@@ -756,17 +757,17 @@ export function DeclaracionesView({ role }: { role: 'ADMIN' | 'EMPLOYEE' }) {
           <div className="space-y-4 py-4">
             <div className="space-y-2">
               <Label>Fecha de Pago</Label>
-              <Input type="date" value={excelDate} onChange={(e) => setExcelDate(e.target.value)} className="focus-visible:ring-amber-600" />
+              <Input type="date" value={excelDate} onChange={(e) => setExcelDate(e.target.value)} className="focus-visible:ring-primary" />
             </div>
             {excelDate && (
-              <div className="text-sm text-gray-500 bg-gray-50 p-3 rounded-lg">
+              <div className="text-sm text-ink/70 bg-muted p-3 rounded-lg">
                 Se exportarán las declaraciones pagadas el: <strong>{new Date(excelDate + 'T00:00:00').toLocaleDateString('es-AR')}</strong>
               </div>
             )}
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setIsExcelModalOpen(false)}>Cancelar</Button>
-            <Button onClick={handleDownloadExcel} className="gap-2 bg-amber-600 hover:bg-amber-700 text-white">
+            <Button onClick={handleDownloadExcel} className="gap-2 bg-primary hover:bg-primary/90 text-white">
               <Download className="w-4 h-4" /> Descargar
             </Button>
           </DialogFooter>
@@ -778,23 +779,23 @@ export function DeclaracionesView({ role }: { role: 'ADMIN' | 'EMPLOYEE' }) {
         <DialogTitle className="sr-only">Reporte Diario</DialogTitle>
                   <DialogContent className="w-[96vw] max-w-[96vw] sm:max-w-[95vw] lg:max-w-5xl h-[90vh] sm:h-[85vh] flex flex-col p-0 overflow-hidden bg-white gap-0 [&>button]:hidden">
 
-          <div className="flex justify-between items-center px-4 sm:px-6 py-3 sm:py-4 border-b bg-blue-600">
+          <div className="flex justify-between items-center px-4 sm:px-6 py-3 sm:py-4 border-b bg-wine">
             <h2 className="text-base sm:text-xl font-semibold text-white flex items-center gap-2"><CalendarDays className="w-5 h-5"/> Reporte Diario de Recaudación</h2>
             <button onClick={() => setIsDailyReportModalOpen(false)} className="p-2 text-white hover:bg-white/10 rounded-full transition-colors"><X className="w-6 h-6" /></button>
           </div>
 
-          <div className="flex-1 overflow-y-auto p-4 sm:p-6 bg-gray-50/30">
-            <div className="bg-white p-4 sm:p-5 rounded-lg border border-gray-200 shadow-sm mb-6 flex flex-col sm:flex-row items-start sm:items-center gap-4">
+          <div className="flex-1 overflow-y-auto p-4 sm:p-6 bg-muted/30">
+            <div className="bg-white p-4 sm:p-5 rounded-lg border border-border shadow-sm mb-6 flex flex-col sm:flex-row items-start sm:items-center gap-4">
               <div className="space-y-2 flex-1">
-                <Label className="text-gray-700 font-semibold">Seleccione la Fecha de Pago</Label>
-                <Input type="date" value={dailyReportDate} onChange={(e) => setDailyReportDate(e.target.value)} className="focus-visible:ring-blue-600 max-w-sm" />
+                <Label className="text-ink font-semibold">Seleccione la Fecha de Pago</Label>
+                <Input type="date" value={dailyReportDate} onChange={(e) => setDailyReportDate(e.target.value)} className="focus-visible:ring-wine max-w-sm" />
               </div>
             </div>
 
-            <div className="border border-gray-200 rounded-lg bg-white overflow-hidden">
+            <div className="border border-border rounded-lg bg-white overflow-hidden">
               <div className="max-h-[350px] overflow-y-auto">
                 <Table>
-                  <TableHeader className="bg-gray-100 sticky top-0 z-10 shadow-sm">
+                  <TableHeader className="bg-secondary sticky top-0 z-10 shadow-sm">
                     <TableRow>
                       <TableHead>Nº DJ</TableHead>
                       <TableHead>Registro</TableHead>
@@ -805,16 +806,16 @@ export function DeclaracionesView({ role }: { role: 'ADMIN' | 'EMPLOYEE' }) {
                   </TableHeader>
                   <TableBody>
                     {dailyPaidDjs.length === 0 ? (
-                      <TableRow><TableCell colSpan={5} className="text-center py-8 text-gray-500">No hay declaraciones registradas como pagadas en esta fecha.</TableCell></TableRow>
+                      <TableRow><TableCell colSpan={5} className="text-center py-8 text-ink/70">No hay declaraciones registradas como pagadas en esta fecha.</TableCell></TableRow>
                     ) : (
                       dailyPaidDjs.map((dj) => {
                         const recCol = (dj.rubroB || 0) + (dj.rubroC || 0) + (dj.rubroD || 0);
                         return (
-                          <TableRow key={dj.id} className="hover:bg-gray-50 transition-colors">
-                            <TableCell className="font-medium text-gray-900">{dj.numerodj}</TableCell>
-                            <TableCell className="text-gray-600">Reg. {dj.registroId}</TableCell>
-                            <TableCell className="text-gray-600">{dj.escribano?.nombre}</TableCell>
-                            <TableCell className="text-right font-medium text-gray-700">{formatMoney(recCol)}</TableCell>
+                          <TableRow key={dj.id} className="hover:bg-muted transition-colors">
+                            <TableCell className="font-medium text-foreground">{dj.numerodj}</TableCell>
+                            <TableCell className="text-ink">Reg. {dj.registroId}</TableCell>
+                            <TableCell className="text-ink">{dj.escribano?.nombre}</TableCell>
+                            <TableCell className="text-right font-medium text-ink">{formatMoney(recCol)}</TableCell>
                             <TableCell className="text-right font-bold text-green-700">{formatMoney(dj.total)}</TableCell>
                           </TableRow>
                         );
@@ -827,13 +828,13 @@ export function DeclaracionesView({ role }: { role: 'ADMIN' | 'EMPLOYEE' }) {
             
             {dailyPaidDjs.length > 0 && (
               <div className="mt-6 flex flex-col md:flex-row justify-end gap-6">
-                <Card className="shadow-sm border-blue-200 bg-blue-50 md:w-96">
+                <Card className="shadow-sm border-wine/20 bg-wine/5 md:w-96">
                   <CardContent className="p-5 space-y-3">
-                    <h4 className="font-semibold text-blue-900 border-b border-blue-200 pb-2 mb-3">Resumen de Recaudación</h4>
-                    <div className="flex justify-between text-sm"><span className="text-blue-800">Cantidad de DJ Pagadas:</span><span className="font-bold text-blue-900">{dailyPaidDjs.length}</span></div>
-                    <div className="flex justify-between text-sm"><span className="text-blue-800">Total Recaudado (Colegio):</span><span className="font-bold text-blue-900">{formatMoney(dailyTotalColegio)}</span></div>
-                    <div className="h-px bg-blue-200 my-2"></div>
-                    <div className="flex justify-between items-center"><span className="text-lg font-bold text-blue-900">Total General:</span><span className="text-2xl font-black text-green-700">{formatMoney(dailyTotalLiquidado)}</span></div>
+                    <h4 className="font-semibold text-wine border-b border-wine/20 pb-2 mb-3">Resumen de Recaudación</h4>
+                    <div className="flex justify-between text-sm"><span className="text-wine">Cantidad de DJ Pagadas:</span><span className="font-bold text-wine">{dailyPaidDjs.length}</span></div>
+                    <div className="flex justify-between text-sm"><span className="text-wine">Total Recaudado (Colegio):</span><span className="font-bold text-wine">{formatMoney(dailyTotalColegio)}</span></div>
+                    <div className="h-px bg-wine/20 my-2"></div>
+                    <div className="flex justify-between items-center"><span className="text-lg font-bold text-wine">Total General:</span><span className="text-2xl font-black text-green-700">{formatMoney(dailyTotalLiquidado)}</span></div>
                   </CardContent>
                 </Card>
               </div>
@@ -842,7 +843,7 @@ export function DeclaracionesView({ role }: { role: 'ADMIN' | 'EMPLOYEE' }) {
           
           <div className="flex flex-col-reverse sm:flex-row justify-end gap-3 px-4 sm:px-6 py-4 border-t bg-white flex-none shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.05)]">
             <Button variant="outline" className="w-full sm:w-auto" onClick={() => setIsDailyReportModalOpen(false)}>Cerrar</Button>
-            <Button onClick={handlePrintDailyReport} disabled={dailyPaidDjs.length === 0} className="w-full sm:w-auto gap-2 bg-blue-600 hover:bg-blue-700 text-white">
+            <Button onClick={handlePrintDailyReport} disabled={dailyPaidDjs.length === 0} className="w-full sm:w-auto gap-2 bg-wine hover:bg-wine text-white">
               <Printer className="w-4 h-4" /> Imprimir Reporte
             </Button>
           </div>
@@ -859,9 +860,9 @@ export function DeclaracionesView({ role }: { role: 'ADMIN' | 'EMPLOYEE' }) {
             <button onClick={() => setIsPayModalOpen(false)} className="p-2 text-white hover:bg-white/10 rounded-full transition-colors"><X className="w-6 h-6" /></button>
           </div>
 
-          <div className="p-4 sm:p-6 space-y-6 bg-gray-50/50">
+          <div className="p-4 sm:p-6 space-y-6 bg-muted/50">
             
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 bg-white p-5 rounded-lg border border-gray-200 shadow-sm">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 bg-white p-5 rounded-lg border border-border shadow-sm">
               <div className="space-y-2">
                 <Label>Fecha del Pago</Label>
                 <Input type="date" value={payDate} onChange={(e) => setPayDate(e.target.value)} className="focus-visible:ring-green-600" />
@@ -880,10 +881,10 @@ export function DeclaracionesView({ role }: { role: 'ADMIN' | 'EMPLOYEE' }) {
                   />
                 </div>
                 {isDjPayDropdownOpen && djSearchToPay && (
-                  <div className="absolute z-50 w-full mt-1 bg-white border border-gray-200 rounded-md shadow-lg max-h-48 overflow-y-auto">
+                  <div className="absolute z-50 w-full mt-1 bg-white border border-border rounded-md shadow-lg max-h-48 overflow-y-auto">
                     {filteredUnpaidDjs.length > 0 ? (
                       filteredUnpaidDjs.map(dj => (
-                        <div key={dj.id} className="px-3 py-2 hover:bg-gray-100 cursor-pointer flex justify-between items-center border-b border-gray-50"
+                        <div key={dj.id} className="px-3 py-2 hover:bg-secondary cursor-pointer flex justify-between items-center border-b border-border/40"
                           onClick={() => {
                             setSelectedDjsToPay([...selectedDjsToPay, dj]);
                             setDjSearchToPay('');
@@ -891,13 +892,13 @@ export function DeclaracionesView({ role }: { role: 'ADMIN' | 'EMPLOYEE' }) {
                           }}>
                           <div>
                             <span className="text-sm font-semibold block">DJ N° {dj.numerodj}</span>
-                            <span className="text-xs text-gray-500">Reg. {dj.registroId}</span>
+                            <span className="text-xs text-ink/70">Reg. {dj.registroId}</span>
                           </div>
                           <span className="text-sm font-medium text-green-700">{formatMoney(dj.total)}</span>
                         </div>
                       ))
                     ) : (
-                      <div className="px-3 py-3 text-sm text-gray-500 text-center">No se encontraron DJs pendientes</div>
+                      <div className="px-3 py-3 text-sm text-ink/70 text-center">No se encontraron DJs pendientes</div>
                     )}
                   </div>
                 )}
@@ -905,10 +906,10 @@ export function DeclaracionesView({ role }: { role: 'ADMIN' | 'EMPLOYEE' }) {
             </div>
 
             <div>
-              <h3 className="text-sm font-semibold text-gray-700 mb-2">Declaraciones seleccionadas para pagar</h3>
-              <div className="border border-gray-200 rounded-lg bg-white max-h-[300px] overflow-y-auto">
+              <h3 className="text-sm font-semibold text-ink mb-2">Declaraciones seleccionadas para pagar</h3>
+              <div className="border border-border rounded-lg bg-white max-h-[300px] overflow-y-auto">
                 <Table>
-                  <TableHeader className="bg-gray-50 sticky top-0 z-10 shadow-sm">
+                  <TableHeader className="bg-muted sticky top-0 z-10 shadow-sm">
                     <TableRow>
                       <TableHead>N° DJ</TableHead>
                       <TableHead>Registro</TableHead>
@@ -918,12 +919,12 @@ export function DeclaracionesView({ role }: { role: 'ADMIN' | 'EMPLOYEE' }) {
                   </TableHeader>
                   <TableBody>
                     {selectedDjsToPay.length === 0 ? (
-                      <TableRow><TableCell colSpan={4} className="text-center py-6 text-gray-400 text-sm">Agregue DJs usando el buscador superior</TableCell></TableRow>
+                      <TableRow><TableCell colSpan={4} className="text-center py-6 text-ash text-sm">Agregue DJs usando el buscador superior</TableCell></TableRow>
                     ) : (
                       selectedDjsToPay.map(dj => (
                         <TableRow key={dj.id}>
                           <TableCell className="font-medium">{dj.numerodj}</TableCell>
-                          <TableCell className="text-gray-600">Reg. {dj.registroId}</TableCell>
+                          <TableCell className="text-ink">Reg. {dj.registroId}</TableCell>
                           <TableCell className="text-right font-medium">{formatMoney(dj.total)}</TableCell>
                           <TableCell className="text-right">
                             <Button variant="ghost" size="icon" className="h-6 w-6 text-red-500" onClick={() => setSelectedDjsToPay(selectedDjsToPay.filter(d => d.id !== dj.id))}><Trash2 className="w-4 h-4"/></Button>
@@ -963,97 +964,97 @@ export function DeclaracionesView({ role }: { role: 'ADMIN' | 'EMPLOYEE' }) {
           </div>
 
           <div className="flex-1 overflow-y-auto p-4 sm:p-6">
-            <div className="mb-8 bg-gray-50 p-6 rounded-lg border border-gray-100">
-              <h3 className="text-lg font-semibold mb-4 text-gray-900">Información General</h3>
+            <div className="mb-8 bg-muted p-6 rounded-lg border border-border/50">
+              <h3 className="text-lg font-semibold mb-4 text-foreground">Información General</h3>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                 <div className="space-y-4">
                   <div className="space-y-2 relative">
-                    <label className="block text-sm font-medium text-gray-700">Registro Notarial *</label>
+                    <label className="block text-sm font-medium text-ink">Registro Notarial *</label>
                     <div className="relative">
                       <Input value={registroSearch} onChange={(e) => { setRegistroSearch(e.target.value); setIsRegistroDropdownOpen(true); if (e.target.value === '') setRegistroId(''); }} onFocus={() => setIsRegistroDropdownOpen(true)} onBlur={() => setTimeout(() => setIsRegistroDropdownOpen(false), 200)} placeholder="Buscar registro por número..." className="bg-white focus-visible:ring-primary" />
                       {registroId && registroSearch === registroId && (<div className="absolute right-3 top-2.5 text-primary"><CheckCircle2 className="w-5 h-5" /></div>)}
                     </div>
                     {isRegistroDropdownOpen && (
-                      <div className="absolute z-50 w-full mt-1 bg-white border border-gray-200 rounded-md shadow-lg max-h-48 overflow-y-auto">
+                      <div className="absolute z-50 w-full mt-1 bg-white border border-border rounded-md shadow-lg max-h-48 overflow-y-auto">
                         {registrosActivos.filter(r => r.numero.toLowerCase().includes(registroSearch.toLowerCase())).map(reg => (
-                            <div key={reg.id} className="px-3 py-2 hover:bg-gray-100 cursor-pointer flex flex-col border-b border-gray-50" onClick={() => { setRegistroId(reg.numero); setRegistroSearch(reg.numero); setIsRegistroDropdownOpen(false); }}>
-                              <span className="text-sm font-semibold">{reg.numero}</span><span className="text-xs text-gray-500">{reg.direccion}, {reg.localidad}</span>
+                            <div key={reg.id} className="px-3 py-2 hover:bg-secondary cursor-pointer flex flex-col border-b border-border/40" onClick={() => { setRegistroId(reg.numero); setRegistroSearch(reg.numero); setIsRegistroDropdownOpen(false); }}>
+                              <span className="text-sm font-semibold">{reg.numero}</span><span className="text-xs text-ink/70">{reg.direccion}, {reg.localidad}</span>
                             </div>
                         ))}
                       </div>
                     )}
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">Escribano *</label>
+                    <label className="block text-sm font-medium text-ink mb-1">Escribano *</label>
                     <Select value={escribanoId} onValueChange={setEscribanoId} disabled={!registroId}>
-                      <SelectTrigger className="w-full px-3 py-2 border border-gray-300 rounded-md bg-white focus:ring-primary h-auto"><SelectValue placeholder={registroId ? "Seleccionar escribano" : "Seleccione primero un registro"} /></SelectTrigger>
+                      <SelectTrigger className="w-full px-3 py-2 border border-border rounded-md bg-white focus:ring-primary h-auto"><SelectValue placeholder={registroId ? "Seleccionar escribano" : "Seleccione primero un registro"} /></SelectTrigger>
                       <SelectContent>{escribanosFiltrados.map(e => (<SelectItem key={e.id} value={e.id}>{e.condicion}-{e.nombre}</SelectItem>))}</SelectContent>
                     </Select>
                   </div>
                   {escribanoSeleccionado && (
                     <div className="mt-2 p-3 bg-primary/5 border border-primary/20 rounded-md flex items-start gap-3">
                       <div className="bg-primary/10 p-2 rounded-full"><User className="w-4 h-4 text-primary"/></div>
-                      <div className="text-xs text-gray-700 space-y-1"><p className="font-semibold text-gray-900">{escribanoSeleccionado.nombre}</p><p>Matrícula: <span className="font-medium text-primary">{escribanoSeleccionado.matricula}</span></p><p>DNI: <span className="font-medium text-primary">{escribanoSeleccionado.dni}</span></p></div>
+                      <div className="text-xs text-ink space-y-1"><p className="font-semibold text-foreground">{escribanoSeleccionado.nombre}</p><p>Matrícula: <span className="font-medium text-primary">{escribanoSeleccionado.matricula}</span></p><p>DNI: <span className="font-medium text-primary">{escribanoSeleccionado.dni}</span></p></div>
                     </div>
                   )}
                 </div>
                 <div className="space-y-4">
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div><label className="block text-sm font-medium text-gray-700 mb-1">Número de DJ *</label><input type="text" placeholder="Ej. 123456" value={numerodj} onChange={(e) => setNumerodj(e.target.value)} className="w-full px-3 py-2 bg-white border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary" /></div>
-                    <div><label className="block text-sm font-medium text-gray-700 mb-1">Código DJ</label><input type="text" placeholder="Ej. A1" value={codigodj} onChange={(e) => setCodigodj(e.target.value)} className="w-full px-3 py-2 bg-white border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary" /></div>
+                    <div><label className="block text-sm font-medium text-ink mb-1">Número de DJ *</label><input type="text" placeholder="Ej. 123456" value={numerodj} onChange={(e) => setNumerodj(e.target.value)} className="w-full px-3 py-2 bg-white border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary" /></div>
+                    <div><label className="block text-sm font-medium text-ink mb-1">Código DJ</label><input type="text" placeholder="Ej. A1" value={codigodj} onChange={(e) => setCodigodj(e.target.value)} className="w-full px-3 py-2 bg-white border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary" /></div>
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div><label className="block text-sm font-medium text-gray-700 mb-1">Fecha de Acto *</label><input type="date" value={fechaActo} onChange={(e) => setFechaActo(e.target.value)} className="w-full px-3 py-2 bg-white border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary" /></div>
-                    <div><label className="block text-sm font-medium text-gray-700 mb-1 flex justify-between">Vencimiento <span className="text-[10px] text-primary/70 font-normal mt-1">(+15 días)</span></label><input type="date" value={fechaVto} readOnly className="w-full px-3 py-2 border border-gray-300 rounded-md bg-gray-100 text-gray-600 outline-none cursor-not-allowed" /></div>
+                    <div><label className="block text-sm font-medium text-ink mb-1">Fecha de Acto *</label><input type="date" value={fechaActo} onChange={(e) => setFechaActo(e.target.value)} className="w-full px-3 py-2 bg-white border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary" /></div>
+                    <div><label className="block text-sm font-medium text-ink mb-1 flex justify-between">Vencimiento <span className="text-[10px] text-primary/70 font-normal mt-1">(+15 días)</span></label><input type="date" value={fechaVto} readOnly className="w-full px-3 py-2 border border-border rounded-md bg-secondary text-ink outline-none cursor-not-allowed" /></div>
                   </div>
                 </div>
               </div>
             </div>
 
             <div className="mb-8">
-              <h3 className="text-lg font-semibold mb-4 text-gray-900">Detalle de Actos (Aranceles)</h3>
-              <div className="flex flex-col sm:flex-row gap-4 items-end mb-4 bg-gray-50 p-4 rounded-lg border border-gray-100">
+              <h3 className="text-lg font-semibold mb-4 text-foreground">Detalle de Actos (Aranceles)</h3>
+              <div className="flex flex-col sm:flex-row gap-4 items-end mb-4 bg-muted p-4 rounded-lg border border-border/50">
                 <div className="flex-1 relative">
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Arancel</label>
+                  <label className="block text-sm font-medium text-ink mb-1">Arancel</label>
                   <div className="relative">
-                    <Input value={arancelSearch} onChange={(e) => { setArancelSearch(e.target.value); setIsArancelDropdownOpen(true); if (e.target.value === '') setCurrentArancelId(''); }} onFocus={() => setIsArancelDropdownOpen(true)} onBlur={() => setTimeout(() => setIsArancelDropdownOpen(false), 200)} placeholder="Buscar por código o descripción..." className="w-full px-3 py-2 bg-white border border-gray-300 rounded-md h-[42px] focus-visible:ring-primary" />
+                    <Input value={arancelSearch} onChange={(e) => { setArancelSearch(e.target.value); setIsArancelDropdownOpen(true); if (e.target.value === '') setCurrentArancelId(''); }} onFocus={() => setIsArancelDropdownOpen(true)} onBlur={() => setTimeout(() => setIsArancelDropdownOpen(false), 200)} placeholder="Buscar por código o descripción..." className="w-full px-3 py-2 bg-white border border-border rounded-md h-[42px] focus-visible:ring-primary" />
                   </div>
                   {isArancelDropdownOpen && (
-                    <div className="absolute z-50 w-full mt-1 bg-white border border-gray-200 rounded-md shadow-lg max-h-48 overflow-y-auto">
+                    <div className="absolute z-50 w-full mt-1 bg-white border border-border rounded-md shadow-lg max-h-48 overflow-y-auto">
                       {aranceles.filter(a => a.codigoRenta.toLowerCase().includes(arancelSearch.toLowerCase()) || a.descripcion.toLowerCase().includes(arancelSearch.toLowerCase())).map(a => (
-                          <div key={a.id} className="px-3 py-2 hover:bg-gray-100 cursor-pointer flex flex-col border-b border-gray-50" onClick={() => { setCurrentArancelId(a.id); setArancelSearch(`${a.codigoRenta} - ${a.descripcion}`); setIsArancelDropdownOpen(false); }}>
-                            <span className="text-sm font-semibold">{a.codigoRenta}</span><span className="text-xs text-gray-500 line-clamp-1">{a.descripcion}</span>
+                          <div key={a.id} className="px-3 py-2 hover:bg-secondary cursor-pointer flex flex-col border-b border-border/40" onClick={() => { setCurrentArancelId(a.id); setArancelSearch(`${a.codigoRenta} - ${a.descripcion}`); setIsArancelDropdownOpen(false); }}>
+                            <span className="text-sm font-semibold">{a.codigoRenta}</span><span className="text-xs text-ink/70 line-clamp-1">{a.descripcion}</span>
                           </div>
                       ))}
                     </div>
                   )}
                 </div>
-                <div className="w-full sm:w-48"><label className="block text-sm font-medium text-gray-700 mb-1">Monto Base ($)</label><input type="number" placeholder="0.00" value={currentMonto} onChange={(e) => setCurrentMonto(e.target.value)} className="w-full px-3 py-2 bg-white border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary h-[42px]" /></div>
+                <div className="w-full sm:w-48"><label className="block text-sm font-medium text-ink mb-1">Monto Base ($)</label><input type="number" placeholder="0.00" value={currentMonto} onChange={(e) => setCurrentMonto(e.target.value)} className="w-full px-3 py-2 bg-white border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary h-[42px]" /></div>
                 <button onClick={handleAddDetalle} className="px-6 py-2 bg-primary text-white font-medium rounded-md hover:bg-primary/90 transition-colors h-[42px]">Agregar Acto</button>
               </div>
 
-              <div className="overflow-x-auto border border-gray-200 rounded-lg">
+              <div className="overflow-x-auto border border-border rounded-lg">
                 <table className="w-full text-left border-collapse">
-                  <thead className="bg-gray-100">
-                    <tr><th className="px-4 py-3 text-sm font-semibold text-gray-700 w-24">Código</th><th className="px-4 py-3 text-sm font-semibold text-gray-700">Descripción</th><th className="px-4 py-3 text-sm font-semibold text-gray-700 text-right">Monto Declarado</th><th className="px-4 py-3 text-sm font-semibold text-gray-700 text-center w-32">Adicionales</th><th className="px-4 py-3 text-sm font-semibold text-gray-700 text-right">Honorario</th><th className="px-4 py-3 w-12"></th></tr>
+                  <thead className="bg-secondary">
+                    <tr><th className="px-4 py-3 text-sm font-semibold text-ink w-24">Código</th><th className="px-4 py-3 text-sm font-semibold text-ink">Descripción</th><th className="px-4 py-3 text-sm font-semibold text-ink text-right">Monto Declarado</th><th className="px-4 py-3 text-sm font-semibold text-ink text-center w-32">Adicionales</th><th className="px-4 py-3 text-sm font-semibold text-ink text-right">Honorario</th><th className="px-4 py-3 w-12"></th></tr>
                   </thead>
-                  <tbody className="divide-y divide-gray-200 bg-white">
+                  <tbody className="divide-y divide-border bg-white">
                     {detalles.length === 0 ? (
-                      <tr><td colSpan={6} className="px-4 py-8 text-sm text-center text-gray-500">Aún no has agregado ningún acto.</td></tr>
+                      <tr><td colSpan={6} className="px-4 py-8 text-sm text-center text-ink/70">Aún no has agregado ningún acto.</td></tr>
                     ) : (
                       detalles.map((d, index) => (
-                        <tr key={index} className="hover:bg-gray-50">
-                          <td className="px-4 py-3 text-sm font-medium text-gray-900">{d.codigo}</td>
-                          <td className="px-4 py-3 text-sm text-gray-600">{d.descripcion}</td>
-                          <td className="px-4 py-3 text-sm text-right text-gray-600">{formatMoney(d.monto)}</td>
+                        <tr key={index} className="hover:bg-muted">
+                          <td className="px-4 py-3 text-sm font-medium text-foreground">{d.codigo}</td>
+                          <td className="px-4 py-3 text-sm text-ink">{d.descripcion}</td>
+                          <td className="px-4 py-3 text-sm text-right text-ink">{formatMoney(d.monto)}</td>
                           <td className="px-4 py-3 text-center align-middle">
                             {d.arancel?.adicional ? (
                               <div className="flex items-center justify-center gap-2">
-                                <button onClick={() => handleUpdateAdicionales(index, -1)} disabled={!d.cantidadAdicionales} className="w-6 h-6 rounded-full bg-gray-100 text-gray-600 flex items-center justify-center hover:bg-gray-200 disabled:opacity-50"><Minus className="w-3 h-3" /></button>
+                                <button onClick={() => handleUpdateAdicionales(index, -1)} disabled={!d.cantidadAdicionales} className="w-6 h-6 rounded-full bg-secondary text-ink flex items-center justify-center hover:bg-ash/30 disabled:opacity-50"><Minus className="w-3 h-3" /></button>
                                 <span className="text-sm font-medium w-4 text-center">{d.cantidadAdicionales || 0}</span>
                                 <button onClick={() => handleUpdateAdicionales(index, 1)} className="w-6 h-6 rounded-full bg-primary/10 text-primary flex items-center justify-center hover:bg-primary/20"><Plus className="w-3 h-3" /></button>
                               </div>
-                            ) : (<span className="text-gray-400">-</span>)}
+                            ) : (<span className="text-ash">-</span>)}
                           </td>
                           <td className="px-4 py-3 text-sm text-right font-medium text-primary">{formatMoney(d.arancelCalculado)}</td>
                           <td className="px-4 py-3 text-right"><button onClick={() => handleRemoveDetalle(index)} className="text-red-500 hover:text-red-700 p-1 rounded-full hover:bg-red-50"><Trash2 className="w-4 h-4" /></button></td>
@@ -1065,38 +1066,38 @@ export function DeclaracionesView({ role }: { role: 'ADMIN' | 'EMPLOYEE' }) {
               </div>
             </div>
 
-            <div className="bg-gray-50 p-6 rounded-lg border border-gray-100 flex flex-col lg:flex-row gap-8 justify-between">
+            <div className="bg-muted p-6 rounded-lg border border-border/50 flex flex-col lg:flex-row gap-8 justify-between">
               <div className="flex-1">
-                <h3 className="text-lg font-semibold mb-4 text-gray-900">Cargos Adicionales (Rubro A)</h3>
+                <h3 className="text-lg font-semibold mb-4 text-foreground">Cargos Adicionales (Rubro A)</h3>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-lg">
-                  <div><label className="block text-sm font-medium text-gray-700 mb-1">Inscripción ($)</label><input type="number" value={inscripcion || ''} onChange={(e) => setInscripcion(parseFloat(e.target.value) || 0)} className="w-full px-3 py-2 bg-white border border-gray-300 rounded-md focus:ring-primary" /></div>
-                  <div><label className="block text-sm font-medium text-gray-700 mb-1">Impuesto ($)</label><input type="number" value={impuesto || ''} onChange={(e) => setImpuesto(parseFloat(e.target.value) || 0)} className="w-full px-3 py-2 bg-white border border-gray-300 rounded-md focus:ring-primary" /></div>
-                  <div><label className="block text-sm font-medium text-gray-700 mb-1">Recargo Sellos ($)</label><input type="number" value={recargoSellos || ''} onChange={(e) => setRecargoSellos(parseFloat(e.target.value) || 0)} className="w-full px-3 py-2 bg-white border border-gray-300 rounded-md focus:ring-primary" /></div>
-                  <div><label className="block text-sm font-medium text-gray-700 mb-1">Activ. Económicas ($)</label><input type="number" value={actividadesEconomicas || ''} onChange={(e) => setActividadesEconomicas(parseFloat(e.target.value) || 0)} className="w-full px-3 py-2 bg-white border border-gray-300 rounded-md focus:ring-primary" /></div>
+                  <div><label className="block text-sm font-medium text-ink mb-1">Inscripción ($)</label><input type="number" value={inscripcion || ''} onChange={(e) => setInscripcion(parseFloat(e.target.value) || 0)} className="w-full px-3 py-2 bg-white border border-border rounded-md focus:ring-primary" /></div>
+                  <div><label className="block text-sm font-medium text-ink mb-1">Impuesto ($)</label><input type="number" value={impuesto || ''} onChange={(e) => setImpuesto(parseFloat(e.target.value) || 0)} className="w-full px-3 py-2 bg-white border border-border rounded-md focus:ring-primary" /></div>
+                  <div><label className="block text-sm font-medium text-ink mb-1">Recargo Sellos ($)</label><input type="number" value={recargoSellos || ''} onChange={(e) => setRecargoSellos(parseFloat(e.target.value) || 0)} className="w-full px-3 py-2 bg-white border border-border rounded-md focus:ring-primary" /></div>
+                  <div><label className="block text-sm font-medium text-ink mb-1">Activ. Económicas ($)</label><input type="number" value={actividadesEconomicas || ''} onChange={(e) => setActividadesEconomicas(parseFloat(e.target.value) || 0)} className="w-full px-3 py-2 bg-white border border-border rounded-md focus:ring-primary" /></div>
                 </div>
               </div>
               <div className="w-full lg:w-96 space-y-3">
-                <h3 className="text-lg font-semibold mb-4 text-gray-900">Desglose de Liquidación</h3>
+                <h3 className="text-lg font-semibold mb-4 text-foreground">Desglose de Liquidación</h3>
                 
                 {/* ESTE ES EL NUEVO INPUT EDITABLE PARA ARANCEL TIPIFICADO */}
                 <div className="flex justify-between items-center py-1.5">
-                  <span className="text-gray-600 text-sm">Arancel Tipificado:</span>
+                  <span className="text-ink text-sm">Arancel Tipificado:</span>
                   <div className="relative">
-                    <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-gray-500 font-medium">$</span>
+                    <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-ink/70 font-medium">$</span>
                     <input 
                       type="number" 
                       value={aranceltip} 
                       onChange={(e) => setAranceltip(e.target.value === '' ? '' : parseFloat(e.target.value))} 
-                      className="w-32 pl-6 pr-3 py-1 text-right bg-white border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary font-medium text-gray-900 transition-shadow"
+                      className="w-32 pl-6 pr-3 py-1 text-right bg-white border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-primary font-medium text-foreground transition-shadow"
                     />
                   </div>
                 </div>
 
-                <div className="flex justify-between py-1"><span className="text-gray-600 text-sm">Total Rubro A:</span><span className="font-medium text-gray-900">{formatMoney(rubroA)}</span></div>
-                <div className="flex justify-between py-1"><span className="text-gray-600 text-sm">Aporte Col. (Rubro B 12%):</span><span className="font-medium text-primary">{formatMoney(rubroB)}</span></div>
-                <div className="flex justify-between py-1"><span className="text-gray-600 text-sm">Caja Jubilación (Rubro C 7%):</span><span className="font-medium text-primary">{formatMoney(rubroC)}</span></div>
-                <div className="flex justify-between py-1"><span className="text-gray-600 text-sm">Fijo (Rubro D):</span><span className="font-medium text-gray-900">{formatMoney(rubroD)}</span></div>
-                <div className="h-px bg-gray-300 my-4"></div>
+                <div className="flex justify-between py-1"><span className="text-ink text-sm">Total Rubro A:</span><span className="font-medium text-foreground">{formatMoney(rubroA)}</span></div>
+                <div className="flex justify-between py-1"><span className="text-ink text-sm">Aporte Col. (Rubro B 12%):</span><span className="font-medium text-primary">{formatMoney(rubroB)}</span></div>
+                <div className="flex justify-between py-1"><span className="text-ink text-sm">Caja Jubilación (Rubro C 7%):</span><span className="font-medium text-primary">{formatMoney(rubroC)}</span></div>
+                <div className="flex justify-between py-1"><span className="text-ink text-sm">Fijo (Rubro D):</span><span className="font-medium text-foreground">{formatMoney(rubroD)}</span></div>
+                <div className="h-px bg-ash/50 my-4"></div>
                 <div className="flex justify-between items-center py-4 bg-primary text-white px-4 rounded-md shadow-sm">
                   <span className="text-lg font-semibold">Total a Pagar:</span><span className="text-2xl font-bold">{formatMoney(totalDJ)}</span>
                 </div>
@@ -1104,8 +1105,8 @@ export function DeclaracionesView({ role }: { role: 'ADMIN' | 'EMPLOYEE' }) {
             </div>
           </div>
 
-          <div className="flex flex-col-reverse sm:flex-row justify-end gap-3 px-4 sm:px-6 py-4 border-t bg-gray-50 flex-none">
-            <button onClick={() => setIsModalOpen(false)} disabled={isSaving} className="px-6 py-2 bg-white border border-gray-300 text-gray-700 font-medium rounded-md hover:bg-gray-100">Cancelar</button>
+          <div className="flex flex-col-reverse sm:flex-row justify-end gap-3 px-4 sm:px-6 py-4 border-t bg-muted flex-none">
+            <button onClick={() => setIsModalOpen(false)} disabled={isSaving} className="px-6 py-2 bg-white border border-border text-ink font-medium rounded-md hover:bg-secondary">Cancelar</button>
             <button onClick={handleSave} disabled={isSaving} className="px-6 py-2 bg-primary text-white font-medium rounded-md hover:bg-primary/90 flex items-center justify-center min-w-[160px]">
               {isSaving ? <Loader2 className="w-5 h-5 animate-spin" /> : (editingItem ? 'Actualizar DJ' : 'Guardar DJ')}
             </button>
@@ -1118,31 +1119,31 @@ export function DeclaracionesView({ role }: { role: 'ADMIN' | 'EMPLOYEE' }) {
         <DialogTitle className="sr-only">Ver Declaración Jurada</DialogTitle>
         <DialogContent className="w-[96vw] max-w-[96vw] sm:max-w-[95vw] lg:max-w-5xl h-[90vh] sm:h-[85vh] flex flex-col p-0 overflow-hidden bg-white gap-0 [&>button]:hidden">
           
-          <div className="flex justify-between items-center px-4 sm:px-6 py-3 sm:py-4 border-b bg-gray-50">
-            <h2 className="text-lg sm:text-2xl font-semibold text-gray-900">Detalle de Declaración Jurada</h2>
-            <button onClick={() => setIsViewModalOpen(false)} className="p-2 text-gray-500 hover:bg-gray-200 rounded-full transition-colors"><X className="w-6 h-6" /></button>
+          <div className="flex justify-between items-center px-4 sm:px-6 py-3 sm:py-4 border-b bg-muted">
+            <h2 className="text-lg sm:text-2xl font-semibold text-foreground">Detalle de Declaración Jurada</h2>
+            <button onClick={() => setIsViewModalOpen(false)} className="p-2 text-ink/70 hover:bg-ash/30 rounded-full transition-colors"><X className="w-6 h-6" /></button>
           </div>
 
           {viewingItem && (
-            <div className="flex-1 overflow-y-auto p-4 sm:p-6 bg-gray-50/30">
+            <div className="flex-1 overflow-y-auto p-4 sm:p-6 bg-muted/30">
               
               <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
-                <Card className="shadow-sm border-gray-200 col-span-2"><CardContent className="p-5">
+                <Card className="shadow-sm border-border col-span-2"><CardContent className="p-5">
                   <div className="flex items-start gap-4">
                     <div className="bg-primary/10 p-3 rounded-full"><Building2 className="w-6 h-6 text-primary"/></div>
                     <div>
-                      <p className="text-sm font-medium text-gray-500 uppercase tracking-wider">Escribanía y Registro</p>
-                      <p className="text-xl font-bold text-gray-900 mt-1">{viewingItem.escribano?.nombre}</p>
-                      <p className="text-sm text-gray-600">Registro N° {viewingItem.registro?.numero} - Matrícula: {viewingItem.escribano?.matricula}</p>
+                      <p className="text-sm font-medium text-ink/70 uppercase tracking-wider">Escribanía y Registro</p>
+                      <p className="text-xl font-bold text-foreground mt-1">{viewingItem.escribano?.nombre}</p>
+                      <p className="text-sm text-ink">Registro N° {viewingItem.registro?.numero} - Matrícula: {viewingItem.escribano?.matricula}</p>
                     </div>
                   </div>
                 </CardContent></Card>
-                <Card className="shadow-sm border-gray-200"><CardContent className="p-5 flex flex-col justify-center">
+                <Card className="shadow-sm border-border"><CardContent className="p-5 flex flex-col justify-center">
                   <div className="flex justify-between items-start">
                     <div>
-                      <p className="text-sm font-medium text-gray-500 uppercase tracking-wider">DJ Número</p>
+                      <p className="text-sm font-medium text-ink/70 uppercase tracking-wider">DJ Número</p>
                       <p className="text-2xl font-black text-primary mt-1">{viewingItem.numerodj}</p>
-                      <p className="text-sm text-gray-600 mt-1">Cód: {viewingItem.codigodj || '-'}</p>
+                      <p className="text-sm text-ink mt-1">Cód: {viewingItem.codigodj || '-'}</p>
                     </div>
                     {/* Badge de Pago en el detalle */}
                     {viewingItem.fecha_pago ? (
@@ -1155,9 +1156,9 @@ export function DeclaracionesView({ role }: { role: 'ADMIN' | 'EMPLOYEE' }) {
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 mb-6">
-                <div className="bg-white p-4 rounded-lg border border-gray-200 flex justify-between items-center shadow-sm">
-                  <span className="text-sm text-gray-500 font-medium">Fecha de Acto</span>
-                  <span className="font-semibold text-gray-900">{new Date(viewingItem.fecha_acto).toLocaleDateString('es-AR')}</span>
+                <div className="bg-white p-4 rounded-lg border border-border flex justify-between items-center shadow-sm">
+                  <span className="text-sm text-ink/70 font-medium">Fecha de Acto</span>
+                  <span className="font-semibold text-foreground">{new Date(viewingItem.fecha_acto).toLocaleDateString('es-AR')}</span>
                 </div>
                 <div className="bg-orange-50 p-4 rounded-lg border border-orange-100 flex justify-between items-center shadow-sm">
                   <span className="text-sm text-orange-600 font-medium">Fecha de Vencimiento</span>
@@ -1173,15 +1174,15 @@ export function DeclaracionesView({ role }: { role: 'ADMIN' | 'EMPLOYEE' }) {
                 </div>
               )}
 
-              <Card className="shadow-sm border-gray-200 mb-6"><CardContent className="p-0">
+              <Card className="shadow-sm border-border mb-6"><CardContent className="p-0">
                 <Table>
-                  <TableHeader className="bg-gray-100"><TableRow><TableHead>Código</TableHead><TableHead>Descripción del Trámite</TableHead><TableHead className="text-right">Monto Declarado</TableHead><TableHead className="text-right">Honorario Calc.</TableHead></TableRow></TableHeader>
+                  <TableHeader className="bg-secondary"><TableRow><TableHead>Código</TableHead><TableHead>Descripción del Trámite</TableHead><TableHead className="text-right">Monto Declarado</TableHead><TableHead className="text-right">Honorario Calc.</TableHead></TableRow></TableHeader>
                   <TableBody>
                     {viewingItem.detalles?.map((d: any, index: number) => (
                       <TableRow key={index} className="bg-white">
                         <TableCell className="font-medium">{d.arancel?.codigo}</TableCell>
                         <TableCell>{d.arancel?.descripcion}</TableCell>
-                        <TableCell className="text-right text-gray-600">{formatMoney(d.monto)}</TableCell>
+                        <TableCell className="text-right text-ink">{formatMoney(d.monto)}</TableCell>
                         <TableCell className="text-right font-semibold text-primary">{formatMoney(d.arancelCalculado)}</TableCell>
                       </TableRow>
                     ))}
@@ -1190,15 +1191,15 @@ export function DeclaracionesView({ role }: { role: 'ADMIN' | 'EMPLOYEE' }) {
               </CardContent></Card>
 
               <div className="flex flex-col md:flex-row justify-end gap-6">
-                <Card className="shadow-sm border-gray-200 md:w-96"><CardContent className="p-5 space-y-3">
-                  <h4 className="font-semibold text-gray-900 border-b pb-2 mb-3">Resumen de Liquidación</h4>
-                  <div className="flex justify-between text-sm"><span className="text-gray-600">Arancel Tipificado:</span><span className="font-medium text-gray-900">{formatMoney(viewingItem.aranceltip)}</span></div>
-                  <div className="flex justify-between text-sm"><span className="text-gray-600">Total Rubro A:</span><span className="font-medium text-gray-900">{formatMoney(viewingItem.rubroA)}</span></div>
-                  <div className="flex justify-between text-sm"><span className="text-gray-600">Aporte Col. (Rubro B 12%):</span><span className="font-medium text-gray-900">{formatMoney(viewingItem.rubroB)}</span></div>
-                  <div className="flex justify-between text-sm"><span className="text-gray-600">Caja Jubilación (Rubro C 7%):</span><span className="font-medium text-gray-900">{formatMoney(viewingItem.rubroC)}</span></div>
-                  <div className="flex justify-between text-sm"><span className="text-gray-600">Fijo (Rubro D):</span><span className="font-medium text-gray-900">{formatMoney(viewingItem.rubroD)}</span></div>
-                  <div className="h-px bg-gray-200 my-3"></div>
-                  <div className="flex justify-between items-center"><span className="text-lg font-bold text-gray-900">Total:</span><span className="text-2xl font-black text-primary">{formatMoney(viewingItem.total)}</span></div>
+                <Card className="shadow-sm border-border md:w-96"><CardContent className="p-5 space-y-3">
+                  <h4 className="font-semibold text-foreground border-b pb-2 mb-3">Resumen de Liquidación</h4>
+                  <div className="flex justify-between text-sm"><span className="text-ink">Arancel Tipificado:</span><span className="font-medium text-foreground">{formatMoney(viewingItem.aranceltip)}</span></div>
+                  <div className="flex justify-between text-sm"><span className="text-ink">Total Rubro A:</span><span className="font-medium text-foreground">{formatMoney(viewingItem.rubroA)}</span></div>
+                  <div className="flex justify-between text-sm"><span className="text-ink">Aporte Col. (Rubro B 12%):</span><span className="font-medium text-foreground">{formatMoney(viewingItem.rubroB)}</span></div>
+                  <div className="flex justify-between text-sm"><span className="text-ink">Caja Jubilación (Rubro C 7%):</span><span className="font-medium text-foreground">{formatMoney(viewingItem.rubroC)}</span></div>
+                  <div className="flex justify-between text-sm"><span className="text-ink">Fijo (Rubro D):</span><span className="font-medium text-foreground">{formatMoney(viewingItem.rubroD)}</span></div>
+                  <div className="h-px bg-ash/30 my-3"></div>
+                  <div className="flex justify-between items-center"><span className="text-lg font-bold text-foreground">Total:</span><span className="text-2xl font-black text-primary">{formatMoney(totalLiquidacion(viewingItem.total, viewingItem.rubroA, viewingItem.rubroB, viewingItem.rubroC, viewingItem.rubroD))}</span></div>
                 </CardContent></Card>
               </div>
 

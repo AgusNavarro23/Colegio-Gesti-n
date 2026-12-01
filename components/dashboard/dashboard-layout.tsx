@@ -20,11 +20,20 @@ interface DashboardLayoutProps {
   title: string;
 }
 
+// Estado persistente del sidebar: el layout se remonta en cada navegación,
+// así que guardamos el valor a nivel de módulo para que el cambio sobreviva
+// al cambio de página (tocar un item lo oculta y permanece oculto).
+let persistedSidebarOpen = true;
+
 export function DashboardLayout({ children, role, title }: DashboardLayoutProps) {
   const { user, logout } = useAuthStore();
-  const [sidebarOpen, setSidebarOpen] = useState(true);
+  const [sidebarOpen, setSidebarOpen] = useState(persistedSidebarOpen);
   const [isMobile, setIsMobile] = useState(false);
   const pathname = usePathname();
+
+  useEffect(() => {
+    persistedSidebarOpen = sidebarOpen;
+  }, [sidebarOpen]);
 
   useEffect(() => {
     const checkMobile = () => {
@@ -72,7 +81,7 @@ export function DashboardLayout({ children, role, title }: DashboardLayoutProps)
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-white via-amber-50/40 to-rose-50/40 flex">
+    <div className="min-h-screen bg-gradient-circular-soft flex">
       {/* Overlay when sidebar is open */}
       <div
         className={cn(
@@ -85,14 +94,14 @@ export function DashboardLayout({ children, role, title }: DashboardLayoutProps)
       {/* Sidebar */}
       <aside 
         className={cn(
-          "h-screen z-50 bg-white border-r border-amber-100 shadow-xl flex flex-col transition-all duration-300 ease-in-out overflow-hidden",
+          "h-screen z-50 bg-white border-r border-border shadow-xl flex flex-col transition-all duration-300 ease-in-out overflow-hidden",
           isMobile 
             ? cn("fixed inset-y-0 left-0", sidebarOpen ? "w-64" : "w-0")
             : cn("sticky top-0", sidebarOpen ? "w-64" : "w-0")
         )}
       >
         {/* Header */}
-        <div className="h-16 flex items-center justify-between px-4 border-b border-amber-100 bg-gradient-to-r from-primary to-primary/90 text-white shrink-0 min-w-64">
+        <div className="h-16 flex items-center justify-between px-4 border-b border-border bg-gradient-to-r from-primary to-[#9c2941] text-white shrink-0 min-w-64">
           <div className="flex items-center gap-2 overflow-hidden">
             <Scale className="w-6 h-6 shrink-0" />
             <span className="text-lg font-bold truncate">Notaria Digital</span>
@@ -115,12 +124,12 @@ export function DashboardLayout({ children, role, title }: DashboardLayoutProps)
               <Link
                 key={item.href}
                 href={item.href}
-                onClick={() => isMobile && setSidebarOpen(false)}
+                onClick={() => setSidebarOpen(false)}
                 className={cn(
                   "flex items-center gap-3 px-3 py-2.5 text-sm font-medium rounded-lg transition-all duration-200",
                   isActive 
                     ? "bg-primary text-white shadow-md shadow-primary/20" 
-                    : "text-gray-600 hover:bg-amber-50 hover:text-primary"
+                    : "text-secondary-foreground hover:bg-accent hover:text-primary"
                 )}
               >
                 <item.icon className={cn("w-5 h-5 shrink-0", isActive && "text-white")} />
@@ -131,16 +140,16 @@ export function DashboardLayout({ children, role, title }: DashboardLayoutProps)
         </nav>
 
         {/* User info + Logout */}
-        <div className="border-t border-amber-100 bg-amber-50/50 p-3 shrink-0 min-w-64">
+        <div className="border-t border-border bg-muted/50 p-3 shrink-0 min-w-64">
           {user && (
-            <div className="px-3 py-2 mb-2 rounded-lg bg-white/60">
-              <p className="text-sm font-medium text-gray-800 truncate">{user.name || user.email}</p>
-              <p className="text-xs text-gray-500">{user.role === 'ADMIN' ? 'Administrador' : 'Empleado'}</p>
+            <div className="px-3 py-2 mb-2 rounded-lg bg-white/70">
+              <p className="text-sm font-medium text-foreground truncate">{user.name || user.email}</p>
+              <p className="text-xs text-muted-foreground">{user.role === 'ADMIN' ? 'Administrador' : 'Empleado'}</p>
             </div>
           )}
           <Button 
             variant="outline" 
-            className="w-full justify-start border-red-200 text-red-600 hover:bg-red-50 hover:text-red-700"
+            className="w-full justify-start border-[#9c2941]/40 text-[#9c2941] hover:bg-[#9c2941]/10 hover:text-[#771f3f]"
             onClick={handleLogout}
           >
             <LogOut className="w-4 h-4 mr-2" />
@@ -152,22 +161,22 @@ export function DashboardLayout({ children, role, title }: DashboardLayoutProps)
       {/* Main content */}
       <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
         {/* Top bar */}
-        <header className="bg-white/95 backdrop-blur border-b border-amber-100 h-16 flex items-center justify-between px-4 shrink-0">
+        <header className="bg-white/95 backdrop-blur border-b border-border h-16 flex items-center justify-between px-4 shrink-0">
           <div className="flex items-center gap-3">
             {!sidebarOpen && (
               <Button 
                 variant="ghost" 
                 size="icon" 
                 onClick={() => setSidebarOpen(true)}
-                className="hover:bg-amber-50"
+                className="hover:bg-accent"
               >
-                <Menu className="w-5 h-5 text-gray-600" />
+                <Menu className="w-5 h-5 text-secondary-foreground" />
               </Button>
             )}
             <h1 className="text-lg font-semibold text-primary truncate">{title}</h1>
           </div>
           <div className="flex items-center gap-2">
-            <span className="text-xs text-gray-400 hidden sm:inline">
+            <span className="text-xs text-muted-foreground hidden sm:inline">
               {user?.role === 'ADMIN' ? 'Panel Administrativo' : 'Panel Operativo'}
             </span>
           </div>

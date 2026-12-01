@@ -86,13 +86,13 @@ export function EscribanosKpiDialog({ open, onOpenChange, tipo, data }: Escriban
       <DialogTitle className="sr-only">{titulo}</DialogTitle>
       <DialogContent className="w-[96vw] max-w-[96vw] sm:max-w-[95vw] lg:max-w-5xl h-[90vh] sm:h-[85vh] flex flex-col p-0 overflow-hidden bg-white gap-0 [&>button]:hidden">
         {/* Header */}
-        <div className="flex justify-between items-center px-4 sm:px-6 py-3 sm:py-4 border-b bg-gray-800 flex-none">
+        <div className="flex justify-between items-center px-4 sm:px-6 py-3 sm:py-4 border-b bg-[#4c4c4e] flex-none">
           <div>
             <h2 className="text-base sm:text-xl font-semibold text-white flex items-center gap-2">
               {tipo === 'cumplimiento' ? <AlertTriangle className="w-5 h-5 text-amber-400" /> : <XCircle className="w-5 h-5 text-red-400" />}
               {titulo}
             </h2>
-            <p className="text-xs text-gray-400 mt-1">{subtitulo}</p>
+            <p className="text-xs text-white/70 mt-1">{subtitulo}</p>
           </div>
           <button onClick={() => onOpenChange(false)} className="p-2 text-white hover:bg-white/10 rounded-full transition-colors">
             <X className="w-6 h-6" />
@@ -100,13 +100,13 @@ export function EscribanosKpiDialog({ open, onOpenChange, tipo, data }: Escriban
         </div>
 
         {/* Resumen Cards */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 px-4 sm:px-6 py-4 bg-gray-50 border-b flex-none">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 px-4 sm:px-6 py-4 bg-muted border-b flex-none">
           <Card className="shadow-sm">
             <CardContent className="p-3 flex items-center gap-3">
-              <div className="bg-blue-100 p-2 rounded-full"><Users className="w-4 h-4 text-blue-600" /></div>
+              <div className="bg-wine/10 p-2 rounded-full"><Users className="w-4 h-4 text-wine" /></div>
               <div>
-                <p className="text-xs text-gray-500">Total Activos</p>
-                <p className="text-lg font-bold text-gray-900">{data.resumen.totalActivos}</p>
+                <p className="text-xs text-ink/70">Total Activos</p>
+                <p className="text-lg font-bold text-foreground">{data.resumen.totalActivos}</p>
               </div>
             </CardContent>
           </Card>
@@ -142,14 +142,14 @@ export function EscribanosKpiDialog({ open, onOpenChange, tipo, data }: Escriban
         {/* Tabla Principal */}
         <div className="flex-1 overflow-y-auto p-4 sm:p-6">
           {escribanos.length === 0 ? (
-            <div className="flex flex-col items-center justify-center py-16 text-gray-400">
+            <div className="flex flex-col items-center justify-center py-16 text-ash">
               <CheckCircle className="w-12 h-12 mb-3 text-green-400" />
               <p className="text-lg font-medium">No hay escribanos en esta categoria</p>
               <p className="text-sm">Todos los escribanos cumplen con el aporte minimo</p>
             </div>
           ) : (
             <Table>
-              <TableHeader className="bg-gray-50 sticky top-0 z-10">
+              <TableHeader className="bg-muted sticky top-0 z-10">
                 <TableRow>
                   <TableHead className="w-10"></TableHead>
                   <TableHead>Escribano</TableHead>
@@ -168,14 +168,14 @@ export function EscribanosKpiDialog({ open, onOpenChange, tipo, data }: Escriban
                     <>
                       <TableRow
                         key={e.id}
-                        className={`cursor-pointer hover:bg-gray-50 transition-colors ${e.enMora ? 'bg-red-50/30' : 'bg-orange-50/20'}`}
+                        className={`cursor-pointer hover:bg-muted transition-colors ${e.enMora ? 'bg-red-50/30' : 'bg-orange-50/20'}`}
                         onClick={() => toggleRow(e.id)}
                       >
                         <TableCell>
-                          <button className="p-1 hover:bg-gray-200 rounded transition-colors">
+                          <button className="p-1 hover:bg-ash/30 rounded transition-colors">
                             {isExpanded
-                              ? <ChevronDown className="w-4 h-4 text-gray-500" />
-                              : <ChevronRight className="w-4 h-4 text-gray-500" />
+                              ? <ChevronDown className="w-4 h-4 text-ink/70" />
+                              : <ChevronRight className="w-4 h-4 text-ink/70" />
                             }
                           </button>
                         </TableCell>
@@ -184,7 +184,7 @@ export function EscribanosKpiDialog({ open, onOpenChange, tipo, data }: Escriban
                         <TableCell>
                           <Badge className={
                             e.categoria === 'A' ? 'bg-green-100 text-green-800 border-green-200' :
-                            e.categoria === 'B' ? 'bg-blue-100 text-blue-800 border-blue-200' :
+                            e.categoria === 'B' ? 'bg-wine/10 text-wine border-wine/20' :
                             e.categoria === 'C' ? 'bg-amber-100 text-amber-800 border-amber-200' :
                             'bg-red-100 text-red-800 border-red-200'
                           }>
@@ -211,17 +211,17 @@ export function EscribanosKpiDialog({ open, onOpenChange, tipo, data }: Escriban
                       </TableRow>
                       {isExpanded && (
                         <TableRow>
-                          <TableCell colSpan={8} className="bg-gray-50 p-0">
+                          <TableCell colSpan={8} className="bg-muted p-0">
                             <div className="px-4 py-3">
-                              <h4 className="text-sm font-semibold text-gray-700 mb-2 flex items-center gap-2">
+                              <h4 className="text-sm font-semibold text-ink mb-2 flex items-center gap-2">
                                 <DollarSign className="w-4 h-4" />
                                 Declaraciones de {e.nombre}
                               </h4>
                               {e.declaraciones.length === 0 ? (
-                                <p className="text-sm text-gray-400 py-4 text-center">Sin declaraciones pagadas en el periodo</p>
+                                <p className="text-sm text-ash py-4 text-center">Sin declaraciones pagadas en el periodo</p>
                               ) : (
                                 <Table>
-                                  <TableHeader className="bg-gray-100">
+                                  <TableHeader className="bg-secondary">
                                     <TableRow>
                                       <TableHead>N° DJ</TableHead>
                                       <TableHead>Fecha Acto</TableHead>

@@ -56,7 +56,7 @@ export default function ForgotPasswordPage() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-linear-to-br from-gray-50 to-gray-100 p-4">
+    <div className="min-h-screen flex items-center justify-center bg-gradient-circular-soft p-4">
       <div className="w-full max-w-md">
         <div className="flex justify-center mb-4">
           <img src="/logo.svg" alt="Logo" width={250} height={250} />

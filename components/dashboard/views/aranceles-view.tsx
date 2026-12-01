@@ -172,10 +172,10 @@ export function ArancelesView({ role }: { role: 'ADMIN' | 'EMPLOYEE' }) {
   return (
     <DashboardLayout role={role} title="Gestion de Aranceles">
       <Card className="border-0 shadow-sm flex flex-col min-h-[60vh] lg:h-[calc(100vh-12rem)]">
-        <CardHeader className="px-4 sm:px-6 py-4 border-b border-gray-100 flex-none">
+        <CardHeader className="px-4 sm:px-6 py-4 border-b border-border/50 flex-none">
           <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
             <div className="relative w-full sm:w-72">
-              <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-gray-500" />
+              <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-ink/70" />
               <Input placeholder="Buscar por codigo o descripcion..." className="pl-9" value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} />
             </div>
             <div className="flex flex-wrap gap-2 w-full sm:w-auto">
@@ -192,7 +192,7 @@ export function ArancelesView({ role }: { role: 'ADMIN' | 'EMPLOYEE' }) {
             <div className="overflow-x-auto">
               <Table>
                 <TableHeader>
-                  <TableRow className="bg-gray-50/50">
+                  <TableRow className="bg-muted/50">
                     <TableHead className="w-8"></TableHead>
                     <TableHead className="w-20">Codigo</TableHead>
                     <TableHead className="min-w-50">Descripcion</TableHead>
@@ -214,16 +214,16 @@ export function ArancelesView({ role }: { role: 'ADMIN' | 'EMPLOYEE' }) {
                           </Button>
                         </TableCell>
                         <TableCell className="font-medium"><Badge variant="outline">{item.codigoRenta}</Badge></TableCell>
-                        <TableCell className="text-gray-900">
+                        <TableCell className="text-foreground">
                           <div className="font-medium">{item.descripcion}</div>
-                          {item.observaciones && <div className="text-xs text-gray-500 line-clamp-1">{item.observaciones}</div>}
+                          {item.observaciones && <div className="text-xs text-ink/70 line-clamp-1">{item.observaciones}</div>}
                           {item.tipoCalculo === 'PORCENTAJE_SOBRE_TOTAL' && (
-                            <Badge variant="secondary" className="text-xs mt-1 bg-purple-100 text-purple-700">% sobre total</Badge>
+                            <Badge variant="secondary" className="text-xs mt-1 bg-ink/10 text-ink">% sobre total</Badge>
                           )}
                         </TableCell>
-                        <TableCell className="text-gray-600">{formatMoney(item.minimo)}</TableCell>
-                        <TableCell className="text-gray-600">{formatMoney(item.maximo)}</TableCell>
-                        <TableCell className="text-gray-600">
+                        <TableCell className="text-ink">{formatMoney(item.minimo)}</TableCell>
+                        <TableCell className="text-ink">{formatMoney(item.maximo)}</TableCell>
+                        <TableCell className="text-ink">
                           <div className="flex flex-col text-xs">
                             {item.porcentaje1 !== null && <span>Base: {formatPercent(item.porcentaje1)}</span>}
                             {item.porcentaje2 !== null && <span className="text-orange-600">Exc: {formatPercent(item.porcentaje2)}</span>}
@@ -231,7 +231,7 @@ export function ArancelesView({ role }: { role: 'ADMIN' | 'EMPLOYEE' }) {
                             {item.porcentaje1 === null && item.porcentaje2 === null && item.porcentaje3 === null && '-'}
                           </div>
                         </TableCell>
-                        <TableCell className="text-gray-600">{formatMoney(item.adicional)}</TableCell>
+                        <TableCell className="text-ink">{formatMoney(item.adicional)}</TableCell>
                         <TableCell>
                           {item.reglas && item.reglas.length > 0 ? (
                             <div className="flex flex-wrap gap-1">
@@ -241,17 +241,17 @@ export function ArancelesView({ role }: { role: 'ADMIN' | 'EMPLOYEE' }) {
                                 </Badge>
                               ))}
                             </div>
-                          ) : <span className="text-gray-400 text-xs">Sin reglas</span>}
+                          ) : <span className="text-ash text-xs">Sin reglas</span>}
                         </TableCell>
                         <TableCell className="text-right whitespace-nowrap">
-                          <Button variant="ghost" size="icon" onClick={() => handleOpenModal(item)}><Edit className="w-4 h-4 text-blue-600" /></Button>
+                          <Button variant="ghost" size="icon" onClick={() => handleOpenModal(item)}><Edit className="w-4 h-4 text-wine" /></Button>
                           <Button variant="ghost" size="icon" onClick={() => handleDelete(item.id)}><Trash2 className="w-4 h-4 text-red-600" /></Button>
                         </TableCell>
                       </TableRow>
                       {expandedRow === item.id && item.reglas && item.reglas.length > 0 && (
                         <TableRow key={`${item.id}-reglas`}>
-                          <TableCell colSpan={9} className="bg-gray-50 p-3">
-                            <div className="text-xs font-semibold text-gray-600 mb-2">Reglas de Calculo:</div>
+                          <TableCell colSpan={9} className="bg-muted p-3">
+                            <div className="text-xs font-semibold text-ink mb-2">Reglas de Calculo:</div>
                             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                               {item.reglas.map((r: any) => (
                                 <div key={r.id} className="bg-white rounded border p-2 text-xs">
@@ -270,7 +270,7 @@ export function ArancelesView({ role }: { role: 'ADMIN' | 'EMPLOYEE' }) {
                     </>
                   ))}
                   {currentAranceles.length === 0 && (
-                      <TableRow><TableCell colSpan={9} className="text-center py-8 text-gray-500">No se encontraron aranceles</TableCell></TableRow>
+                      <TableRow><TableCell colSpan={9} className="text-center py-8 text-ink/70">No se encontraron aranceles</TableCell></TableRow>
                   )}
                 </TableBody>
               </Table>
@@ -311,7 +311,7 @@ export function ArancelesView({ role }: { role: 'ADMIN' | 'EMPLOYEE' }) {
                 <select
                   value={formData.tipoCalculo}
                   onChange={(e) => setFormData({...formData, tipoCalculo: e.target.value})}
-                  className="w-full border border-gray-300 rounded-md px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                  className="w-full border border-border rounded-md px-3 py-2 text-sm focus:ring-2 focus:ring-wine focus:border-wine"
                 >
                   <option value="NORMAL">Normal (calculo propio)</option>
                   <option value="PORCENTAJE_SOBRE_TOTAL">% sobre total (aplica sobre otros actos)</option>
@@ -319,7 +319,7 @@ export function ArancelesView({ role }: { role: 'ADMIN' | 'EMPLOYEE' }) {
               </div>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-gray-50 p-4 rounded-lg border border-gray-100">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-muted p-4 rounded-lg border border-border/50">
               <div className="space-y-2">
                 <Label>Monto Minimo ($)</Label>
                 <Input type="number" step="0.01" value={formData.minimo} onChange={(e) => setFormData({...formData, minimo: e.target.value})} placeholder="0.00" />
@@ -351,11 +351,11 @@ export function ArancelesView({ role }: { role: 'ADMIN' | 'EMPLOYEE' }) {
             </div>
 
             {/* REGLAS DE CALCULO */}
-            <div className="border-t border-gray-200 pt-4 mt-4">
+            <div className="border-t border-border pt-4 mt-4">
               <div className="flex items-center justify-between mb-3">
                 <div>
                   <Label className="text-sm font-semibold">Reglas de Calculo</Label>
-                  <p className="text-xs text-gray-500 mt-0.5">Configura honorarios differentes para actos individuales, combinados o exentos.</p>
+                  <p className="text-xs text-ink/70 mt-0.5">Configura honorarios differentes para actos individuales, combinados o exentos.</p>
                 </div>
                 <Button type="button" variant="outline" size="sm" onClick={addRegla} className="gap-1">
                   <Plus className="w-3 h-3" /> Agregar Regla
@@ -363,7 +363,7 @@ export function ArancelesView({ role }: { role: 'ADMIN' | 'EMPLOYEE' }) {
               </div>
 
               {reglas.length === 0 && (
-                <p className="text-xs text-gray-400 italic">Sin reglas configuradas. Se usa el arancel base.</p>
+                <p className="text-xs text-ash italic">Sin reglas configuradas. Se usa el arancel base.</p>
               )}
 
               <div className="space-y-3">
@@ -426,7 +426,7 @@ export function ArancelesView({ role }: { role: 'ADMIN' | 'EMPLOYEE' }) {
               </div>
             </div>
 
-            <DialogFooter className="mt-4 pt-4 border-t border-gray-100">
+            <DialogFooter className="mt-4 pt-4 border-t border-border/50">
               <Button variant="outline" onClick={() => setIsModalOpen(false)} disabled={isSaving}>Cancelar</Button>
               <Button onClick={handleSave} disabled={isSaving}>
                  {isSaving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />} Guardar Arancel

@@ -6,8 +6,15 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
+  --font-sans: var(--font-montserrat);
   --font-mono: var(--font-geist-mono);
+
+  /* Colores de la paleta institucional */
+  --color-wine: #771f3f;
+  --color-wine-light: #9c2941;
+  --color-ink: #4c4c4e;
+  --color-ash: #a6a6a6;
+  --color-paper: #fefefe;
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -45,37 +52,48 @@
 
 :root {
   --radius: 0.625rem;
-  --background: oklch(0.98 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.34 0.09 18); /* Bordó institucional */
-  --primary-foreground: oklch(0.99 0 0);
-  --secondary: oklch(0.95 0.03 84); /* Dorado suave */
-  --secondary-foreground: oklch(0.26 0.04 35);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.94 0.05 80); /* Acento cálido */
-  --accent-foreground: oklch(0.24 0.03 35);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.34 0.09 18);
-  --chart-1: oklch(0.646 0.222 41.116);
-  --chart-2: oklch(0.6 0.118 184.704);
-  --chart-3: oklch(0.398 0.07 227.392);
-  --chart-4: oklch(0.828 0.189 84.429);
-  --chart-5: oklch(0.769 0.188 70.08);
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.34 0.09 18);
-  --sidebar-primary-foreground: oklch(0.99 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.32 0.08 15);
+
+  /* ===== Paleta institucional ===== */
+  --background: #fefefe;
+  --foreground: #000000;
+  --card: #fefefe;
+  --card-foreground: #000000;
+  --popover: #fefefe;
+  --popover-foreground: #000000;
+
+  /* Principal #771F3F / Acento #9C2941 */
+  --primary: #771f3f;
+  --primary-foreground: #fefefe;
+  --destructive: #9c2941;
+  --ring: #771f3f;
+
+  /* Neutros derivados de #a6a6a6 / #4c4c4e */
+  --secondary: color-mix(in srgb, #a6a6a6 15%, #fefefe);
+  --secondary-foreground: #4c4c4e;
+  --muted: color-mix(in srgb, #a6a6a6 12%, #fefefe);
+  --muted-foreground: #4c4c4e;
+  --accent: color-mix(in srgb, #771f3f 8%, #fefefe);
+  --accent-foreground: #771f3f;
+
+  --border: color-mix(in srgb, #a6a6a6 45%, #fefefe);
+  --input: color-mix(in srgb, #a6a6a6 45%, #fefefe);
+
+  /* Gráficos: gama de la paleta */
+  --chart-1: #771f3f;
+  --chart-2: #9c2941;
+  --chart-3: #4c4c4e;
+  --chart-4: #a6a6a6;
+  --chart-5: color-mix(in srgb, #771f3f 45%, #fefefe);
+
+  /* Sidebar blanca con acentos de la paleta */
+  --sidebar: #fefefe;
+  --sidebar-foreground: #4c4c4e;
+  --sidebar-primary: #771f3f;
+  --sidebar-primary-foreground: #fefefe;
+  --sidebar-accent: color-mix(in srgb, #771f3f 8%, #fefefe);
+  --sidebar-accent-foreground: #771f3f;
+  --sidebar-border: color-mix(in srgb, #a6a6a6 45%, #fefefe);
+  --sidebar-ring: #771f3f;
 }
 
 .dark {
@@ -117,6 +135,47 @@
     @apply border-border outline-ring/50;
   }
   body {
-    @apply bg-background text-foreground;
+    @apply bg-background text-foreground font-sans;
   }
+}
+
+/* Gradiente circular suave #a6a6a6 → #fefefe (versión suave) */
+.bg-gradient-circular-soft {
+  background:
+    radial-gradient(
+      ellipse 90% 80% at 50% 35%,
+      #fefefe 0%,
+      color-mix(in srgb, #a6a6a6 22%, #fefefe) 55%,
+      color-mix(in srgb, #a6a6a6 42%, #fefefe) 100%
+    );
+}
+
+/* SweetAlert2 debe seguir siendo interactivo cuando un Dialog de Radix
+   está abierto: Radix pone pointer-events: none en <body>, y el contenedor
+   de Swal hereda ese valor (por eso "Rechazar" no respondía al clic hasta
+   cerrar el modal de detalle). Se reactiva solo el contenedor de Swal. */
+.swal2-container {
+  pointer-events: auto;
+}
+
+/* SweetAlert2: fuente Montserrat y botones de la paleta.
+   Sin !important en background-color: el color en línea de cada llamada
+   (p. ej. #9c2941 para rechazos) debe poder sobreescribir el default. */
+.swal2-popup {
+  font-family: var(--font-montserrat), sans-serif !important;
+  border-radius: 16px !important;
+}
+.swal2-confirm {
+  background-color: #771f3f;
+  border-radius: 10px !important;
+  font-weight: 600 !important;
+}
+.swal2-cancel {
+  background-color: color-mix(in srgb, #a6a6a6 25%, #fefefe) !important;
+  color: #4c4c4e !important;
+  border-radius: 10px !important;
+  font-weight: 600 !important;
+}
+.swal2-title {
+  font-weight: 700 !important;
 }

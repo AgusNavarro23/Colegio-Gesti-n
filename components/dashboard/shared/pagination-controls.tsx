@@ -25,8 +25,8 @@ export function PaginationControls({
   if (totalItems === 0) return null;
 
   return (
-    <div className={`px-4 sm:px-6 py-4 border-t border-gray-100 bg-gray-50/50 flex flex-col sm:flex-row items-center justify-between gap-4 rounded-b-xl flex-none ${className}`}>
-      <span className="text-sm text-gray-500">
+    <div className={`px-4 sm:px-6 py-4 border-t border-border/50 bg-muted/50 flex flex-col sm:flex-row items-center justify-between gap-4 rounded-b-xl flex-none ${className}`}>
+      <span className="text-sm text-ink/70">
         Mostrando {start} a {end} de {totalItems}
       </span>
       <div className="flex items-center gap-2">

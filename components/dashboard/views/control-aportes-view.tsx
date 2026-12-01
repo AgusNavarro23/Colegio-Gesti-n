@@ -238,20 +238,20 @@ export function ControlAportesView({ role }: { role: 'ADMIN' }) {
                   <button
                     type="button"
                     onClick={() => setIsEscribanoDropdownOpen(!isEscribanoDropdownOpen)}
-                    className="w-full flex items-center justify-between px-3 py-2 text-sm border rounded-md bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-primary"
+                    className="w-full flex items-center justify-between px-3 py-2 text-sm border rounded-md bg-white hover:bg-muted focus:outline-none focus:ring-2 focus:ring-primary"
                   >
                     <span className="truncate">
                       {selectedEscribanoId === 'todos'
                         ? 'Todos los activos'
                         : escribanos.find(e => e.id === selectedEscribanoId)?.nombre || 'Seleccionar...'}
                     </span>
-                    <ChevronDown className="w-4 h-4 text-gray-400" />
+                    <ChevronDown className="w-4 h-4 text-ash" />
                   </button>
                   {isEscribanoDropdownOpen && (
                     <div className="absolute z-50 w-full mt-1 bg-white border rounded-md shadow-lg">
                       <div className="p-2 border-b">
                         <div className="relative">
-                          <Search className="absolute left-2 top-2.5 h-4 w-4 text-gray-400" />
+                          <Search className="absolute left-2 top-2.5 h-4 w-4 text-ash" />
                           <Input
                             placeholder="Buscar escribano..."
                             className="pl-8 h-8 text-sm"
@@ -264,7 +264,7 @@ export function ControlAportesView({ role }: { role: 'ADMIN' }) {
                         <button
                           type="button"
                           onClick={() => { setSelectedEscribanoId('todos'); setIsEscribanoDropdownOpen(false); setSearchEscribano(''); }}
-                          className={`w-full text-left px-3 py-2 text-sm hover:bg-gray-100 ${selectedEscribanoId === 'todos' ? 'bg-primary/10 text-primary font-medium' : ''}`}
+                          className={`w-full text-left px-3 py-2 text-sm hover:bg-secondary ${selectedEscribanoId === 'todos' ? 'bg-primary/10 text-primary font-medium' : ''}`}
                         >
                           Todos los activos
                         </button>
@@ -273,7 +273,7 @@ export function ControlAportesView({ role }: { role: 'ADMIN' }) {
                             key={e.id}
                             type="button"
                             onClick={() => { setSelectedEscribanoId(e.id); setIsEscribanoDropdownOpen(false); setSearchEscribano(''); }}
-                            className={`w-full text-left px-3 py-2 text-sm hover:bg-gray-100 ${selectedEscribanoId === e.id ? 'bg-primary/10 text-primary font-medium' : ''}`}
+                            className={`w-full text-left px-3 py-2 text-sm hover:bg-secondary ${selectedEscribanoId === e.id ? 'bg-primary/10 text-primary font-medium' : ''}`}
                           >
                             {e.nombre} (Mat. {e.matricula})
                           </button>
@@ -302,8 +302,8 @@ export function ControlAportesView({ role }: { role: 'ADMIN' }) {
           <div className="space-y-6">
             <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
               <Card className="shadow-sm"><CardContent className="p-4 text-center">
-                <p className="text-sm text-gray-500">Escribanos Analizados</p>
-                <p className="text-3xl font-bold text-gray-900">{aporteData.length}</p>
+                <p className="text-sm text-ink/70">Escribanos Analizados</p>
+                <p className="text-3xl font-bold text-foreground">{aporteData.length}</p>
               </CardContent></Card>
               <Card className="shadow-sm border-green-200 bg-green-50/30"><CardContent className="p-4 text-center">
                 <p className="text-sm text-green-600">Cumplen Minimo</p>
@@ -314,8 +314,8 @@ export function ControlAportesView({ role }: { role: 'ADMIN' }) {
                 <p className="text-3xl font-bold text-red-700">{aporteData.filter(a => !a.cumpleMinimo).length}</p>
               </CardContent></Card>
               <Card className="shadow-sm"><CardContent className="p-4 text-center">
-                <p className="text-sm text-gray-500">Total Aportado</p>
-                <p className="text-3xl font-bold text-purple-700">{formatMoney(aporteData.reduce((s, a) => s + a.totalAportado, 0))}</p>
+                <p className="text-sm text-ink/70">Total Aportado</p>
+                <p className="text-3xl font-bold text-ink">{formatMoney(aporteData.reduce((s, a) => s + a.totalAportado, 0))}</p>
               </CardContent></Card>
             </div>
 
@@ -324,7 +324,7 @@ export function ControlAportesView({ role }: { role: 'ADMIN' }) {
               <CardContent className="p-0">
                 <div className="overflow-x-auto">
                   <Table>
-                    <TableHeader className="bg-gray-50">
+                    <TableHeader className="bg-muted">
                       <TableRow>
                         <TableHead>Escribano</TableHead>
                         <TableHead>Matricula</TableHead>
@@ -362,7 +362,7 @@ export function ControlAportesView({ role }: { role: 'ADMIN' }) {
 
                 {aporteData.length > APORTES_PER_PAGE && (
                   <div className="flex items-center justify-between px-4 py-3 border-t">
-                    <p className="text-sm text-gray-500">
+                    <p className="text-sm text-ink/70">
                       Mostrando {(aportePage - 1) * APORTES_PER_PAGE + 1} a {Math.min(aportePage * APORTES_PER_PAGE, aporteData.length)} de {aporteData.length}
                     </p>
                     <div className="flex items-center gap-2">
@@ -374,7 +374,7 @@ export function ControlAportesView({ role }: { role: 'ADMIN' }) {
                       >
                         Anterior
                       </Button>
-                      <span className="text-sm text-gray-600">
+                      <span className="text-sm text-ink">
                         Pagina {aportePage} de {Math.ceil(aporteData.length / APORTES_PER_PAGE)}
                       </span>
                       <Button
@@ -398,7 +398,7 @@ export function ControlAportesView({ role }: { role: 'ADMIN' }) {
       {aporteProgress.isOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm">
           <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md mx-4 overflow-hidden">
-            <div className="bg-gradient-to-r from-primary to-amber-600 px-6 py-4">
+            <div className="bg-gradient-to-r from-primary to-wine-light px-6 py-4">
               <h3 className="text-lg font-bold text-white flex items-center gap-2">
                 <Loader2 className="w-5 h-5 animate-spin" />
                 Generando Informe de Aportes
@@ -407,17 +407,17 @@ export function ControlAportesView({ role }: { role: 'ADMIN' }) {
             <div className="p-6 space-y-4">
               <div className="space-y-2">
                 <div className="flex justify-between text-sm">
-                  <span className="text-gray-600">{aporteProgress.stage}</span>
-                  <span className="text-gray-500">{aporteProgress.current} / {aporteProgress.total}</span>
+                  <span className="text-ink">{aporteProgress.stage}</span>
+                  <span className="text-ink/70">{aporteProgress.current} / {aporteProgress.total}</span>
                 </div>
-                <div className="w-full bg-gray-100 rounded-full h-3 overflow-hidden">
+                <div className="w-full bg-secondary rounded-full h-3 overflow-hidden">
                   <div
-                    className="bg-gradient-to-r from-primary to-amber-500 h-3 rounded-full transition-all duration-300 ease-out"
+                    className="bg-gradient-to-r from-primary to-wine-light h-3 rounded-full transition-all duration-300 ease-out"
                     style={{ width: `${aporteProgress.total > 0 ? (aporteProgress.current / aporteProgress.total) * 100 : 0}%` }}
                   />
                 </div>
               </div>
-              <p className="text-xs text-gray-400 text-center">
+              <p className="text-xs text-ash text-center">
                 Procesando escribanos... por favor espera
               </p>
             </div>

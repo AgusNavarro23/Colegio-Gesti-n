@@ -17,11 +17,19 @@ interface Stage {
   status: StageStatus;
 }
 
-export const DashboardInteligenteView = () => {
+interface DashboardInteligenteViewProps {
+  /** Se ejecuta luego de guardar el lote en la base de datos */
+  onUploaded?: () => void
+  /** Se ejecuta al cerrar el modal de progreso. `uploaded` indica si el lote se guardó correctamente */
+  onCloseProgress?: (uploaded: boolean) => void
+}
+
+export const DashboardInteligenteView = ({ onUploaded, onCloseProgress }: DashboardInteligenteViewProps) => {
   const [loading, setLoading] = useState(false)
   const [files, setFiles] = useState<File[]>([])
   const [isDragOver, setIsDragOver] = useState(false)
   const fileInputRef = useRef<HTMLInputElement>(null)
+  const uploadedRef = useRef(false)
 
   const [showProgress, setShowProgress] = useState(false)
   const [stages, setStages] = useState<Stage[]>([
@@ -125,8 +133,8 @@ export const DashboardInteligenteView = () => {
       title: 'Fecha de Pago',
       html: `
         <div class="text-left">
-          <label class="block text-sm font-medium text-gray-700 mb-1">Selecciona la fecha de pago para las declaraciones aprobadas automaticamente:</label>
-          <input id="fecha-pago" type="date" value="${hoy}" class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-primary focus:border-primary" />
+          <label class="block text-sm font-medium text-ink mb-1">Selecciona la fecha de pago para las declaraciones aprobadas automaticamente:</label>
+          <input id="fecha-pago" type="date" value="${hoy}" class="w-full px-3 py-2 border border-border rounded-md shadow-sm focus:ring-primary focus:border-primary" />
         </div>
       `,
       icon: 'info',
@@ -232,6 +240,10 @@ export const DashboardInteligenteView = () => {
           throw new Error(errorData.detail || errorData.error || 'Error al guardar en la base de datos')
         }
 
+        // Lote guardado: notificar al padre para refrescar las listas de verificaciones
+        uploadedRef.current = true
+        onUploaded?.()
+
         // All stages complete
         updateStage(3, 'completed')
 
@@ -269,6 +281,8 @@ export const DashboardInteligenteView = () => {
   }
 
   const handleCloseProgress = () => {
+    const uploaded = uploadedRef.current
+    uploadedRef.current = false
     setShowProgress(false)
     setFiles([])
     setStages([
@@ -278,12 +292,13 @@ export const DashboardInteligenteView = () => {
       { label: 'Guardando en base de datos...', status: 'pending' },
     ])
     setCurrentStage(-1)
+    onCloseProgress?.(uploaded)
   }
 
   return (
     <div className="w-full space-y-6">
       {/* DRAG & DROP ZONE */}
-      <Card className={`border-dashed border-2 transition-all duration-200 ${isDragOver ? 'border-primary bg-primary/5 scale-[1.01]' : 'border-amber-200 bg-white/80'} shadow-sm`}>
+      <Card className={`border-dashed border-2 transition-all duration-200 ${isDragOver ? 'border-primary bg-primary/5 scale-[1.01]' : 'border-border bg-white/80'} shadow-sm`}>
         <CardContent
           className="flex flex-col items-center justify-center p-8 space-y-4 cursor-pointer"
           onDrop={handleDrop}
@@ -293,10 +308,10 @@ export const DashboardInteligenteView = () => {
         >
           <UploadCloud className={`h-12 w-12 transition-colors ${isDragOver ? 'text-primary' : 'text-primary'}`} />
           <div className="text-center">
-            <p className="text-lg font-semibold text-gray-700">
+            <p className="text-lg font-semibold text-ink">
               {isDragOver ? 'Suelta los archivos aqui' : 'Arrastra y suelta archivos PDF aqui'}
             </p>
-            <p className="text-sm text-gray-500 mt-1">
+            <p className="text-sm text-ink/70 mt-1">
               o haz clic para seleccionar archivos. Solo se aceptan archivos PDF (max. 50MB).
             </p>
           </div>
@@ -315,7 +330,7 @@ export const DashboardInteligenteView = () => {
       {files.length > 0 && (
         <Card className="shadow-sm">
           <CardHeader className="pb-3">
-            <CardTitle className="text-sm text-slate-600 font-medium flex items-center justify-between">
+            <CardTitle className="text-sm text-ink font-medium flex items-center justify-between">
               <span>Archivos seleccionados ({files.length})</span>
               <Button variant="ghost" size="sm" onClick={() => setFiles([])} className="text-red-500 hover:text-red-700 hover:bg-red-50" disabled={loading}>
                 <Trash2 className="w-4 h-4 mr-1" /> Limpiar
@@ -325,14 +340,14 @@ export const DashboardInteligenteView = () => {
           <CardContent>
             <div className="space-y-2 max-h-48 overflow-y-auto">
               {files.map((file, i) => (
-                <div key={i} className="flex items-center justify-between p-2 bg-gray-50 rounded-md">
+                <div key={i} className="flex items-center justify-between p-2 bg-muted rounded-md">
                   <div className="flex items-center gap-2">
                     <FileText className="w-4 h-4 text-red-500" />
-                    <span className="text-sm text-gray-700">{file.name}</span>
-                    <span className="text-xs text-gray-400">({(file.size / 1024).toFixed(1)} KB)</span>
+                    <span className="text-sm text-ink">{file.name}</span>
+                    <span className="text-xs text-ash">({(file.size / 1024).toFixed(1)} KB)</span>
                   </div>
                   <Button variant="ghost" size="icon" className="h-6 w-6" onClick={(e) => { e.stopPropagation(); removeFile(i); }} disabled={loading}>
-                    <X className="w-3 h-3 text-gray-400" />
+                    <X className="w-3 h-3 text-ash" />
                   </Button>
                 </div>
               ))}

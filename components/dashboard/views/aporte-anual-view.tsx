@@ -99,7 +99,7 @@ export function AporteAnualView({ role }: { role: 'ADMIN' | 'EMPLOYEE' }) {
             <div className="md:col-span-2">
               <Label>Buscar por nombre, matricula o CUIT</Label>
               <div className="relative mt-1">
-                <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-gray-500" />
+                <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-ink/70" />
                 <Input placeholder="Buscar..." className="pl-9" value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} />
               </div>
             </div>
@@ -141,10 +141,10 @@ export function AporteAnualView({ role }: { role: 'ADMIN' | 'EMPLOYEE' }) {
           <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
             <Card className="shadow-sm"><CardContent className="p-4">
               <div className="flex items-center gap-3">
-                <div className="bg-blue-100 p-2 rounded-full"><User className="w-5 h-5 text-blue-600" /></div>
+                <div className="bg-wine/10 p-2 rounded-full"><User className="w-5 h-5 text-wine" /></div>
                 <div>
-                  <p className="text-sm text-gray-500">Escribano</p>
-                  <p className="font-bold text-gray-900">{aporteData.escribano.nombre}</p>
+                  <p className="text-sm text-ink/70">Escribano</p>
+                  <p className="font-bold text-foreground">{aporteData.escribano.nombre}</p>
                 </div>
               </div>
             </CardContent></Card>
@@ -152,26 +152,26 @@ export function AporteAnualView({ role }: { role: 'ADMIN' | 'EMPLOYEE' }) {
               <div className="flex items-center gap-3">
                 <div className="bg-green-100 p-2 rounded-full"><DollarSign className="w-5 h-5 text-green-600" /></div>
                 <div>
-                  <p className="text-sm text-gray-500">Total Aportado (B+C+D)</p>
+                  <p className="text-sm text-ink/70">Total Aportado (B+C+D)</p>
                   <p className="font-bold text-green-700">{formatMoney(aporteData.totalAportado)}</p>
                 </div>
               </div>
             </CardContent></Card>
             <Card className="shadow-sm"><CardContent className="p-4">
               <div className="flex items-center gap-3">
-                <div className="bg-purple-100 p-2 rounded-full"><TrendingUp className="w-5 h-5 text-purple-600" /></div>
+                <div className="bg-ink/10 p-2 rounded-full"><TrendingUp className="w-5 h-5 text-ink" /></div>
                 <div>
-                  <p className="text-sm text-gray-500">Total General</p>
-                  <p className="font-bold text-purple-700">{formatMoney(aporteData.totalGeneral)}</p>
+                  <p className="text-sm text-ink/70">Total General</p>
+                  <p className="font-bold text-ink">{formatMoney(aporteData.totalGeneral)}</p>
                 </div>
               </div>
             </CardContent></Card>
             <Card className="shadow-sm"><CardContent className="p-4">
               <div className="flex items-center gap-3">
-                <div className="bg-amber-100 p-2 rounded-full"><Calendar className="w-5 h-5 text-amber-600" /></div>
+                <div className="bg-ash/25 p-2 rounded-full"><Calendar className="w-5 h-5 text-ink" /></div>
                 <div>
-                  <p className="text-sm text-gray-500">Declaraciones</p>
-                  <p className="font-bold text-amber-700">{aporteData.totalDeclaraciones}</p>
+                  <p className="text-sm text-ink/70">Declaraciones</p>
+                  <p className="font-bold text-ink">{aporteData.totalDeclaraciones}</p>
                 </div>
               </div>
             </CardContent></Card>
@@ -188,7 +188,7 @@ export function AporteAnualView({ role }: { role: 'ADMIN' | 'EMPLOYEE' }) {
                     <XAxis dataKey="mes" />
                     <YAxis tickFormatter={(v) => `$${(v/1000).toFixed(0)}k`} />
                     <Tooltip formatter={(value: number | undefined) => value !== undefined ? formatMoney(value) : ''} />
-                    <Bar dataKey="total" fill="#d97706" radius={[4, 4, 0, 0]} />
+                    <Bar dataKey="total" fill="#771f3f" radius={[4, 4, 0, 0]} />
                   </BarChart>
                 </ResponsiveContainer>
               </CardContent>
@@ -201,7 +201,7 @@ export function AporteAnualView({ role }: { role: 'ADMIN' | 'EMPLOYEE' }) {
             <CardContent className="p-0">
               <div className="overflow-x-auto">
                 <Table>
-                  <TableHeader className="bg-gray-50">
+                  <TableHeader className="bg-muted">
                     <TableRow>
                       <TableHead>N° DJ</TableHead>
                       <TableHead>Fecha Acto</TableHead>
@@ -215,7 +215,7 @@ export function AporteAnualView({ role }: { role: 'ADMIN' | 'EMPLOYEE' }) {
                   </TableHeader>
                   <TableBody>
                     {aporteData.declaraciones.length === 0 ? (
-                      <TableRow><TableCell colSpan={8} className="text-center py-8 text-gray-500">No hay declaraciones pagadas para este anio.</TableCell></TableRow>
+                      <TableRow><TableCell colSpan={8} className="text-center py-8 text-ink/70">No hay declaraciones pagadas para este anio.</TableCell></TableRow>
                     ) : (
                       aporteData.declaraciones.map(dj => (
                         <TableRow key={dj.id}>

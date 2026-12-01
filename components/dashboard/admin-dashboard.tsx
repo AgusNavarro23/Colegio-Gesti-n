@@ -112,31 +112,31 @@ export function AdminDashboard() {
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
         <Card className="shadow-sm">
           <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium text-gray-600">Total Usuarios</CardTitle>
-            <Users className="w-4 h-4 text-gray-600" />
+            <CardTitle className="text-sm font-medium text-ink">Total Usuarios</CardTitle>
+            <Users className="w-4 h-4 text-ink" />
           </CardHeader>
           <CardContent>
-            <p className="text-3xl font-bold text-gray-900">{users.length}</p>
+            <p className="text-3xl font-bold text-foreground">{users.length}</p>
           </CardContent>
         </Card>
         <Card className="shadow-sm">
           <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium text-gray-600">Empleados</CardTitle>
+            <CardTitle className="text-sm font-medium text-ink">Empleados</CardTitle>
             <UserPlus className="w-4 h-4 text-primary" />
           </CardHeader>
           <CardContent>
-            <p className="text-3xl font-bold text-gray-900">
+            <p className="text-3xl font-bold text-foreground">
               {users.filter(u => u.role === 'EMPLOYEE').length}
             </p>
           </CardContent>
         </Card>
         <Card className="shadow-sm">
           <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium text-gray-600">Clientes</CardTitle>
+            <CardTitle className="text-sm font-medium text-ink">Clientes</CardTitle>
             <Shield className="w-4 h-4 text-green-600" />
           </CardHeader>
           <CardContent>
-            <p className="text-3xl font-bold text-gray-900">
+            <p className="text-3xl font-bold text-foreground">
               {users.filter(u => u.role === 'CLIENT').length}
             </p>
           </CardContent>
@@ -145,7 +145,7 @@ export function AdminDashboard() {
 
       {/* Tabla de Usuarios */}
       <Card className="border-0 shadow-sm">
-        <CardHeader className="px-6 py-4 border-b border-gray-100">
+        <CardHeader className="px-6 py-4 border-b border-border/50">
           <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
             <div>
               <CardTitle>Base de Datos</CardTitle>
@@ -234,14 +234,14 @@ export function AdminDashboard() {
             </div>
           ) : users.length === 0 ? (
             <div className="text-center py-12">
-              <Users className="w-12 h-12 text-gray-400 mx-auto mb-4" />
-              <p className="text-gray-600">No hay usuarios registrados</p>
+              <Users className="w-12 h-12 text-ash mx-auto mb-4" />
+              <p className="text-ink">No hay usuarios registrados</p>
             </div>
           ) : (
             <div className="overflow-x-auto">
               <Table>
                 <TableHeader>
-                  <TableRow className="bg-gray-50/50">
+                  <TableRow className="bg-muted/50">
                     <TableHead>Nombre</TableHead>
                     <TableHead>Email</TableHead>
                     <TableHead>Rol</TableHead>

@@ -99,14 +99,14 @@ const GaugeChart = ({ value, label, segments, subtitle }: { value: number; label
             strokeLinecap="butt"
           />
         ))}
-        <circle cx="100" cy="100" r="50" fill="#f8f9fa" />
-        <circle cx="100" cy="100" r="40" fill="white" stroke="#e5e7eb" strokeWidth="1" />
-        <text x="100" y="96" textAnchor="middle" className="text-lg font-bold" fill="#1f2937">{value.toFixed(1)}%</text>
-        <text x="100" y="112" textAnchor="middle" className="text-xs" fill="#6b7280">{label}</text>
-        <line x1="100" y1="100" x2={needleX} y2={needleY} stroke="#374151" strokeWidth="3" strokeLinecap="round" />
-        <circle cx="100" cy="100" r="6" fill="#374151" />
+        <circle cx="100" cy="100" r="50" fill="#f2f2f3" />
+        <circle cx="100" cy="100" r="40" fill="white" stroke="#d6d6d7" strokeWidth="1" />
+        <text x="100" y="96" textAnchor="middle" className="text-lg font-bold" fill="#000000">{value.toFixed(1)}%</text>
+        <text x="100" y="112" textAnchor="middle" className="text-xs" fill="#4c4c4e">{label}</text>
+        <line x1="100" y1="100" x2={needleX} y2={needleY} stroke="#4c4c4e" strokeWidth="3" strokeLinecap="round" />
+        <circle cx="100" cy="100" r="6" fill="#4c4c4e" />
       </svg>
-      {subtitle && <span className="text-xs text-gray-500 mt-1 text-center max-w-48">{subtitle}</span>}
+      {subtitle && <span className="text-xs text-ink/70 mt-1 text-center max-w-48">{subtitle}</span>}
     </div>
   );
 };
@@ -124,8 +124,8 @@ export function AuditoriaView({ role }: { role: 'ADMIN' | 'EMPLOYEE' }) {
   const [currentPagePendientes, setCurrentPagePendientes] = useState(1);
   const [currentPageDetalle, setCurrentPageDetalle] = useState(1);
 
-  const fetchData = async () => {
-    setIsLoading(true);
+  const fetchData = async (silent = false) => {
+    if (!silent) setIsLoading(true);
     try {
       const params = new URLSearchParams();
       if (filterEstado) params.set('estado', filterEstado);
@@ -144,6 +144,13 @@ export function AuditoriaView({ role }: { role: 'ADMIN' | 'EMPLOYEE' }) {
   };
 
   useEffect(() => { fetchData(); }, [filterEstado, filterNivel]);
+
+  // Refrescar al entrar en las pestañas de verificaciones (el dato pudo cambiar en otro lado)
+  useEffect(() => {
+    if (activeTab === 'pendientes' || activeTab === 'detalle') {
+      fetchData(true);
+    }
+  }, [activeTab]);
 
   useEffect(() => {
     setCurrentPagePendientes(1);
@@ -260,15 +267,15 @@ export function AuditoriaView({ role }: { role: 'ADMIN' | 'EMPLOYEE' }) {
       title: 'Fecha de Pago',
       html: `
         <div class="text-left">
-          <label class="block text-sm font-medium text-gray-700 mb-1">Selecciona la fecha de pago para la declaracion:</label>
-          <input id="fecha-pago-reanalizar" type="date" value="${hoy}" class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-primary focus:border-primary" />
+          <label class="block text-sm font-medium text-ink mb-1">Selecciona la fecha de pago para la declaracion:</label>
+          <input id="fecha-pago-reanalizar" type="date" value="${hoy}" class="w-full px-3 py-2 border border-border rounded-md shadow-sm focus:ring-primary focus:border-primary" />
         </div>
       `,
       icon: 'info',
       showCancelButton: true,
       confirmButtonText: 'Re-Analizar',
       cancelButtonText: 'Cancelar',
-      confirmButtonColor: '#2563eb',
+      confirmButtonColor: '#771f3f',
       allowOutsideClick: false,
       allowEscapeKey: false,
       preConfirm: () => {
@@ -334,14 +341,14 @@ export function AuditoriaView({ role }: { role: 'ADMIN' | 'EMPLOYEE' }) {
       title: 'Rechazar Verificacion',
       html: `
         <div class="text-left">
-          <label class="block text-sm font-medium text-gray-700 mb-2">Indique el motivo del rechazo:</label>
-          <textarea id="observacion-rechazo" class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-red-500 focus:border-red-500" rows="4" placeholder="Describa las observaciones..."></textarea>
+          <label class="block text-sm font-medium text-ink mb-2">Indique el motivo del rechazo:</label>
+          <textarea id="observacion-rechazo" class="w-full px-3 py-2 border border-border rounded-md shadow-sm focus:ring-red-500 focus:border-red-500" rows="4" placeholder="Describa las observaciones..."></textarea>
         </div>
       `,
       icon: 'warning',
       showCancelButton: true,
       confirmButtonText: 'Confirmar Rechazo',
-      confirmButtonColor: '#dc2626',
+      confirmButtonColor: '#9c2941',
       cancelButtonText: 'Cancelar',
       allowOutsideClick: false,
       allowEscapeKey: false,
@@ -417,7 +424,7 @@ export function AuditoriaView({ role }: { role: 'ADMIN' | 'EMPLOYEE' }) {
         <FileText className="w-4 h-4 text-red-500" />
       </Button>
       <Button variant="ghost" size="icon" onClick={() => { setSelectedItem(v); setIsDetailOpen(true); }} title="Ver Detalle">
-        <Eye className="w-4 h-4 text-gray-500" />
+        <Eye className="w-4 h-4 text-ink/70" />
       </Button>
       {v.estado === 'PENDIENTE_REVISION' && (
         <>
@@ -431,19 +438,19 @@ export function AuditoriaView({ role }: { role: 'ADMIN' | 'EMPLOYEE' }) {
       )}
       {v.pdfPath && (
         <Button variant="ghost" size="icon" onClick={() => handleReanalizar(v.id)} title="Re-Analizar PDF" disabled={isUpdating}>
-          <RotateCcw className="w-4 h-4 text-blue-500" />
+          <RotateCcw className="w-4 h-4 text-wine" />
         </Button>
       )}
     </>
   );
 
   const renderTableRow = (v: Verificacion) => (
-    <TableRow key={v.id} className={`hover:bg-gray-50 ${v.nivelRiesgo === 'ROJO' ? 'bg-red-50/30' : v.nivelRiesgo === 'AMARILLO' ? 'bg-yellow-50/30' : ''}`}>
+    <TableRow key={v.id} className={`hover:bg-muted ${v.nivelRiesgo === 'ROJO' ? 'bg-red-50/30' : v.nivelRiesgo === 'AMARILLO' ? 'bg-yellow-50/30' : ''}`}>
       <TableCell>{getNivelBadge(v.nivelRiesgo)}</TableCell>
       <TableCell className="max-w-48 truncate text-sm" title={v.archivoOrigen}>{v.archivoOrigen}</TableCell>
       <TableCell>
-        <div className="text-sm font-medium text-gray-900">{v.nombre_oficial}</div>
-        <div className="text-xs text-gray-500">Reg. {v.nro_registro} | CUIT: {v.cuit_escribano}</div>
+        <div className="text-sm font-medium text-foreground">{v.nombre_oficial}</div>
+        <div className="text-xs text-ink/70">Reg. {v.nro_registro} | CUIT: {v.cuit_escribano}</div>
       </TableCell>
       <TableCell className="text-sm">{v.fecha_acto}</TableCell>
       <TableCell className="text-right font-medium">{formatMoney(v.arancel_tip)}</TableCell>
@@ -461,7 +468,7 @@ export function AuditoriaView({ role }: { role: 'ADMIN' | 'EMPLOYEE' }) {
   return (
     <DashboardLayout role={role} title="Tablero de Auditoria Inteligente">
       {/* TABS */}
-      <div className="flex gap-2 mb-6 border-b border-gray-200">
+      <div className="flex gap-2 mb-6 border-b border-border">
         {tabs.map(tab => (
           <button
             key={tab.key}
@@ -469,7 +476,7 @@ export function AuditoriaView({ role }: { role: 'ADMIN' | 'EMPLOYEE' }) {
             className={`flex items-center gap-2 px-4 py-3 text-sm font-medium border-b-2 transition-colors ${
               activeTab === tab.key
                 ? 'border-primary text-primary'
-                : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
+                : 'border-transparent text-ink/70 hover:text-ink hover:border-border'
             }`}
           >
             {tab.icon}
@@ -484,8 +491,8 @@ export function AuditoriaView({ role }: { role: 'ADMIN' | 'EMPLOYEE' }) {
           {/* Stats Cards */}
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
             <Card className="shadow-sm"><CardContent className="p-3 text-center">
-              <p className="text-xs text-gray-500">Total Verificaciones</p>
-              <p className="text-2xl font-bold text-gray-900">{stats.total}</p>
+              <p className="text-xs text-ink/70">Total Verificaciones</p>
+              <p className="text-2xl font-bold text-foreground">{stats.total}</p>
             </CardContent></Card>
             <Card className="shadow-sm border-orange-200 bg-orange-50/30"><CardContent className="p-3 text-center">
               <p className="text-xs text-orange-600">Pendientes</p>
@@ -516,12 +523,12 @@ export function AuditoriaView({ role }: { role: 'ADMIN' | 'EMPLOYEE' }) {
               <p className="text-lg font-bold text-red-700">{stats.altoRiesgo}</p>
             </CardContent></Card>
             <Card className="shadow-sm"><CardContent className="p-3 text-center">
-              <p className="text-[10px] text-gray-500">Declarado</p>
-              <p className="text-sm font-bold text-blue-700">{formatMoney(stats.totalAportado)}</p>
+              <p className="text-[10px] text-ink/70">Declarado</p>
+              <p className="text-sm font-bold text-wine">{formatMoney(stats.totalAportado)}</p>
             </CardContent></Card>
             <Card className="shadow-sm"><CardContent className="p-3 text-center">
-              <p className="text-[10px] text-gray-500">Calculado</p>
-              <p className="text-sm font-bold text-purple-700">{formatMoney(stats.totalCalculado)}</p>
+              <p className="text-[10px] text-ink/70">Calculado</p>
+              <p className="text-sm font-bold text-ink">{formatMoney(stats.totalCalculado)}</p>
             </CardContent></Card>
           </div>
 
@@ -529,7 +536,7 @@ export function AuditoriaView({ role }: { role: 'ADMIN' | 'EMPLOYEE' }) {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <Card className="shadow-sm">
               <CardContent className="p-4 flex flex-col items-center">
-                <p className="text-xs font-medium text-gray-700 mb-2">Nivel de Riesgo</p>
+                <p className="text-xs font-medium text-ink mb-2">Nivel de Riesgo</p>
                 <GaugeChart 
                   value={pctRojo} 
                   label="% en Rojo" 
@@ -544,7 +551,7 @@ export function AuditoriaView({ role }: { role: 'ADMIN' | 'EMPLOYEE' }) {
             </Card>
             <Card className="shadow-sm">
               <CardContent className="p-4 flex flex-col items-center">
-                <p className="text-xs font-medium text-gray-700 mb-2">Estado de Verificaciones</p>
+                <p className="text-xs font-medium text-ink mb-2">Estado de Verificaciones</p>
                 <GaugeChart 
                   value={pctPendiente} 
                   label="% Pendientes" 
@@ -559,7 +566,7 @@ export function AuditoriaView({ role }: { role: 'ADMIN' | 'EMPLOYEE' }) {
             </Card>
             <Card className="shadow-sm">
               <CardContent className="p-4 flex flex-col items-center">
-                <p className="text-xs font-medium text-gray-700 mb-2">Brecha Arancelaria</p>
+                <p className="text-xs font-medium text-ink mb-2">Brecha Arancelaria</p>
                 <GaugeChart 
                   value={pctDif} 
                   label="% Diferencia" 
@@ -579,13 +586,13 @@ export function AuditoriaView({ role }: { role: 'ADMIN' | 'EMPLOYEE' }) {
       {/* TAB 2: VERIFICACIONES PENDIENTES */}
       {activeTab === 'pendientes' && (
         <Card className="border-0 shadow-sm flex flex-col">
-          <CardHeader className="px-4 sm:px-6 py-4 border-b border-gray-100 flex-none">
+          <CardHeader className="px-4 sm:px-6 py-4 border-b border-border/50 flex-none">
             <div className="flex items-center justify-between">
               <CardTitle className="text-lg flex items-center gap-2">
                 <AlertTriangle className="w-5 h-5 text-orange-500" />
                 Verificaciones Pendientes ({stats.pendientes})
               </CardTitle>
-              <Button variant="outline" size="sm" onClick={fetchData}>
+              <Button variant="outline" size="sm" onClick={() => fetchData()}>
                 <RefreshCcw className={`w-4 h-4 mr-2 ${isLoading ? 'animate-spin' : ''}`} /> Actualizar
               </Button>
             </div>
@@ -594,15 +601,15 @@ export function AuditoriaView({ role }: { role: 'ADMIN' | 'EMPLOYEE' }) {
             {isLoading ? (
               <div className="flex justify-center p-8"><Loader2 className="animate-spin text-primary" /></div>
             ) : verificacionesPendientes.length === 0 ? (
-              <div className="text-center py-12 text-gray-500">
-                <AlertTriangle className="w-12 h-12 mx-auto mb-4 text-gray-300" />
+              <div className="text-center py-12 text-ink/70">
+                <AlertTriangle className="w-12 h-12 mx-auto mb-4 text-ash" />
                 <p>No hay verificaciones pendientes.</p>
               </div>
             ) : (
               <>
                 <div className="overflow-x-auto">
                   <Table>
-                    <TableHeader className="bg-gray-50">
+                    <TableHeader className="bg-muted">
                       <TableRow>
                         <TableHead>Nivel</TableHead>
                         <TableHead>Archivo</TableHead>
@@ -635,11 +642,11 @@ export function AuditoriaView({ role }: { role: 'ADMIN' | 'EMPLOYEE' }) {
       {/* TAB 3: DETALLE DE VERIFICACIONES */}
       {activeTab === 'detalle' && (
         <Card className="border-0 shadow-sm flex flex-col">
-          <CardHeader className="px-4 sm:px-6 py-4 border-b border-gray-100 flex-none">
+          <CardHeader className="px-4 sm:px-6 py-4 border-b border-border/50 flex-none">
             <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
               <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3 w-full sm:w-auto">
                 <div className="relative w-full sm:w-72">
-                  <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-gray-500" />
+                  <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-ink/70" />
                   <Input placeholder="Buscar por nombre, CUIT, registro..." className="pl-9 focus-visible:ring-primary" value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} />
                 </div>
               </div>
@@ -663,7 +670,7 @@ export function AuditoriaView({ role }: { role: 'ADMIN' | 'EMPLOYEE' }) {
                     <SelectItem value="RECHAZADA">Rechazada</SelectItem>
                   </SelectContent>
                 </Select>
-                <Button variant="outline" size="icon" onClick={fetchData} title="Recargar">
+                <Button variant="outline" size="icon" onClick={() => fetchData()} title="Recargar">
                   <RefreshCcw className={`w-4 h-4 ${isLoading ? 'animate-spin' : ''}`} />
                 </Button>
               </div>
@@ -677,7 +684,7 @@ export function AuditoriaView({ role }: { role: 'ADMIN' | 'EMPLOYEE' }) {
               <>
                 <div className="overflow-x-auto">
                   <Table>
-                    <TableHeader className="bg-gray-50">
+                    <TableHeader className="bg-muted">
                       <TableRow>
                         <TableHead>Nivel</TableHead>
                         <TableHead>Archivo</TableHead>
@@ -692,7 +699,7 @@ export function AuditoriaView({ role }: { role: 'ADMIN' | 'EMPLOYEE' }) {
                     </TableHeader>
                     <TableBody>
                       {pagedDetalle.length === 0 ? (
-                        <TableRow><TableCell colSpan={9} className="text-center py-8 text-gray-500">No hay verificaciones registradas.</TableCell></TableRow>
+                        <TableRow><TableCell colSpan={9} className="text-center py-8 text-ink/70">No hay verificaciones registradas.</TableCell></TableRow>
                       ) : (
                         pagedDetalle.map(renderTableRow)
                       )}
@@ -712,7 +719,19 @@ export function AuditoriaView({ role }: { role: 'ADMIN' | 'EMPLOYEE' }) {
       )}
 
       {/* TAB 4: CARGAR DECLARACIONES */}
-      {activeTab === 'cargar' && <DashboardInteligenteView />}
+      {activeTab === 'cargar' && (
+        <DashboardInteligenteView
+          onUploaded={() => {
+            fetchData(true);
+            setCurrentPagePendientes(1);
+            setCurrentPageDetalle(1);
+          }}
+          onCloseProgress={(uploaded) => {
+            // Tras cargar un lote, llevar al usuario a ver las verificaciones nuevas
+            if (uploaded) setActiveTab('pendientes');
+          }}
+        />
+      )}
 
       <VerificacionDetailDialog
         open={isDetailOpen}

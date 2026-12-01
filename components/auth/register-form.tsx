@@ -87,7 +87,7 @@ export function RegisterForm() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-linear-to-br from-gray-50 to-gray-100 p-4">
+    <div className="min-h-screen flex items-center justify-center bg-gradient-circular-soft p-4">
       <div className="w-full max-w-md">
         {/* Logo y encabezado */}
         <div className="flex justify-center mb-4">
@@ -170,7 +170,7 @@ export function RegisterForm() {
                 )}
               </Button>
               <div className="text-center text-sm">
-                <span className="text-gray-600">¿Ya tienes cuenta? </span>
+                <span className="text-ink">¿Ya tienes cuenta? </span>
                 <a
                   href="/"
                   className="text-primary font-semibold hover:underline"
@@ -183,7 +183,7 @@ export function RegisterForm() {
         </Card>
 
         {/* Footer institucional */}
-        <div className="mt-8 text-center text-xs text-gray-500 space-y-2">
+        <div className="mt-8 text-center text-xs text-ink/70 space-y-2">
           <div className="flex items-center justify-center gap-2">
             <Shield className="w-3 h-3" />
             <span>Seguridad garantizada con encriptación SSL</span>

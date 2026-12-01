@@ -46,7 +46,7 @@ export function ProgressModal({ isOpen, stages, currentStage, totalFiles, onClos
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm">
       <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md mx-4 overflow-hidden">
         {/* Header */}
-        <div className="bg-gradient-to-r from-primary to-amber-600 px-6 py-4">
+        <div className="bg-gradient-to-r from-primary to-[#9c2941] px-6 py-4">
           <h3 className="text-lg font-bold text-white flex items-center gap-2">
             <Loader2 className={`w-5 h-5 ${isComplete ? 'hidden' : 'animate-spin'}`} />
             {isComplete ? 'Procesamiento Completado' : 'Procesamiento de Declaraciones'}
@@ -67,13 +67,13 @@ export function ProgressModal({ isOpen, stages, currentStage, totalFiles, onClos
                     <Loader2 className="w-5 h-5 text-primary animate-spin" />
                   )}
                   {stage.status === 'pending' && (
-                    <Circle className="w-5 h-5 text-gray-300" />
+                    <Circle className="w-5 h-5 text-border" />
                   )}
                 </div>
                 <span className={`text-sm ${
                   stage.status === 'completed' ? 'text-green-600 font-medium' :
                   stage.status === 'in-progress' ? 'text-primary font-medium' :
-                  'text-gray-400'
+                  'text-muted-foreground/60'
                 }`}>
                   {stage.label}
                 </span>
@@ -83,13 +83,13 @@ export function ProgressModal({ isOpen, stages, currentStage, totalFiles, onClos
 
           {/* Progress Bar */}
           <div className="space-y-2">
-            <div className="flex justify-between text-xs text-gray-500">
+            <div className="flex justify-between text-xs text-muted-foreground">
               <span>Progreso general</span>
               <span>{progress}%</span>
             </div>
-            <div className="w-full bg-gray-100 rounded-full h-2.5 overflow-hidden">
+            <div className="w-full bg-muted rounded-full h-2.5 overflow-hidden">
               <div
-                className="bg-gradient-to-r from-primary to-amber-500 h-2.5 rounded-full transition-all duration-500 ease-out"
+                className="bg-gradient-to-r from-primary to-[#9c2941] h-2.5 rounded-full transition-all duration-500 ease-out"
                 style={{ width: `${progress}%` }}
               />
             </div>
@@ -97,14 +97,14 @@ export function ProgressModal({ isOpen, stages, currentStage, totalFiles, onClos
 
           {/* File counter */}
           {totalFiles > 0 && currentStage < stages.length && (
-            <p className="text-xs text-gray-400 text-center">
+            <p className="text-xs text-muted-foreground/70 text-center">
               Procesando {totalFiles} archivo{totalFiles > 1 ? 's' : ''}
             </p>
           )}
         </div>
 
         {/* Footer */}
-        <div className="px-6 py-4 bg-gray-50 border-t border-gray-100">
+        <div className="px-6 py-4 bg-muted/50 border-t border-border">
           {isComplete ? (
             <button
               onClick={onClose}
@@ -114,7 +114,7 @@ export function ProgressModal({ isOpen, stages, currentStage, totalFiles, onClos
               Cerrar
             </button>
           ) : (
-            <p className="text-xs text-gray-400 text-center">
+            <p className="text-xs text-muted-foreground/70 text-center">
               Por favor no cierres esta ventana durante el procesamiento
             </p>
           )}
