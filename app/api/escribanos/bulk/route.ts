@@ -1,12 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { PrismaClient } from '@prisma/client';
-import { getUserFromRequest } from '@/lib/get-user';
-
-const prisma = new PrismaClient();
+import { db as prisma } from '@/lib/db';
+import { requireAuth } from '@/lib/api-auth';
 
 export async function POST(request: NextRequest) {
+  const auth = requireAuth(request, ['ADMIN', 'EMPLOYEE']);
+  if ('error' in auth) return auth.error;
   try {
-    const user = getUserFromRequest(request);
+    const user = auth.user;
     const escribanos = await request.json();
 
     if (!Array.isArray(escribanos) || escribanos.length === 0) {

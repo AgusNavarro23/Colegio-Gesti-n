@@ -8,14 +8,17 @@ import { Badge } from '@/components/ui/badge';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import {
   X, CheckCircle, XCircle, ChevronDown, ChevronRight, Users, AlertTriangle,
-  DollarSign, TrendingUp
+  DollarSign, TrendingUp, Download
 } from 'lucide-react';
+import { generarIntimacionAportePDF } from '@/lib/intimacion-pdf';
 
 interface Declaracion {
   id: string;
   numerodj: string;
   fecha_acto: string;
+  fecha_vto?: string;
   fecha_pago: string | null;
+  fueraDeTermino?: boolean;
   rubroA: number;
   rubroB: number;
   rubroC: number;
@@ -36,6 +39,7 @@ interface Escribano {
   porcentajeCumplimiento: number;
   cumpleMinimo: boolean;
   enMora: boolean;
+  djsFueraDeTerminoCount?: number;
   declaraciones: Declaracion[];
 }
 
@@ -68,10 +72,12 @@ export function EscribanosKpiDialog({ open, onOpenChange, tipo, data }: Escriban
   if (!data) return null;
 
   const escribanos = tipo === 'cumplimiento' ? data.noCumplen : data.enMora;
-  const titulo = tipo === 'cumplimiento' ? 'Escribanos que No Cumplen el Aporte Minimo' : 'Escribanos en Mora Critica';
+  const titulo = tipo === 'cumplimiento'
+    ? 'Escribanos que No Cumplen el Aporte Minimo'
+    : 'Escribanos con Pagos Fuera de Termino (Mora)';
   const subtitulo = tipo === 'cumplimiento'
     ? `Escribanos activos cuyo aporte (B+C+D) es inferior al minimo de su categoria`
-    : `Escribanos activos cuyo aporte es inferior al 50% del minimo de su categoria`;
+    : `Escribanos activos con al menos una declaracion jurada pagada fuera de termino (fecha de pago > vencimiento)`;
 
   const toggleRow = (id: string) => {
     setExpandedRows(prev => {
@@ -159,6 +165,7 @@ export function EscribanosKpiDialog({ open, onOpenChange, tipo, data }: Escriban
                   <TableHead className="text-right">Diferencia</TableHead>
                   <TableHead className="text-right">% Cumplimiento</TableHead>
                   <TableHead>Estado</TableHead>
+                  <TableHead className="text-right">Accion</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -204,14 +211,28 @@ export function EscribanosKpiDialog({ open, onOpenChange, tipo, data }: Escriban
                         </TableCell>
                         <TableCell>
                           {e.enMora
-                            ? <Badge className="bg-red-600"><XCircle className="w-3 h-3 mr-1" /> Mora</Badge>
+                            ? <Badge className="bg-red-600"><XCircle className="w-3 h-3 mr-1" /> Mora ({e.djsFueraDeTerminoCount || 1} fuera de térm.)</Badge>
                             : <Badge className="bg-orange-500"><TrendingUp className="w-3 h-3 mr-1" /> No Cumple</Badge>
                           }
+                        </TableCell>
+                        <TableCell className="text-right">
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={(ev) => {
+                              ev.stopPropagation();
+                              generarIntimacionAportePDF(e, tipo);
+                            }}
+                            className="text-xs h-7 gap-1 border-primary/40 text-primary hover:bg-primary/5"
+                            title="Descargar Nota de Intimación Oficial en PDF"
+                          >
+                            <Download className="w-3.5 h-3.5" /> Intimar
+                          </Button>
                         </TableCell>
                       </TableRow>
                       {isExpanded && (
                         <TableRow>
-                          <TableCell colSpan={8} className="bg-muted p-0">
+                          <TableCell colSpan={9} className="bg-muted p-0">
                             <div className="px-4 py-3">
                               <h4 className="text-sm font-semibold text-ink mb-2 flex items-center gap-2">
                                 <DollarSign className="w-4 h-4" />
@@ -225,6 +246,7 @@ export function EscribanosKpiDialog({ open, onOpenChange, tipo, data }: Escriban
                                     <TableRow>
                                       <TableHead>N° DJ</TableHead>
                                       <TableHead>Fecha Acto</TableHead>
+                                      <TableHead>Vencimiento</TableHead>
                                       <TableHead>Fecha Pago</TableHead>
                                       <TableHead className="text-right">Rubro B</TableHead>
                                       <TableHead className="text-right">Rubro C</TableHead>
@@ -234,10 +256,18 @@ export function EscribanosKpiDialog({ open, onOpenChange, tipo, data }: Escriban
                                   </TableHeader>
                                   <TableBody>
                                     {e.declaraciones.map(d => (
-                                      <TableRow key={d.id} className="bg-white">
+                                      <TableRow key={d.id} className={d.fueraDeTermino ? 'bg-red-50/70' : 'bg-white'}>
                                         <TableCell className="font-medium text-sm">{d.numerodj}</TableCell>
-                                        <TableCell className="text-sm">{new Date(d.fecha_acto).toLocaleDateString('es-AR')}</TableCell>
-                                        <TableCell className="text-sm">{d.fecha_pago ? new Date(d.fecha_pago).toLocaleDateString('es-AR') : <span className="text-orange-500">Pendiente</span>}</TableCell>
+                                        <TableCell className="text-sm">{new Date(d.fecha_acto + 'T00:00:00').toLocaleDateString('es-AR')}</TableCell>
+                                        <TableCell className="text-sm">{d.fecha_vto ? new Date(d.fecha_vto + 'T00:00:00').toLocaleDateString('es-AR') : '—'}</TableCell>
+                                        <TableCell className="text-sm">
+                                          {d.fecha_pago ? (
+                                            <span className={d.fueraDeTermino ? 'text-red-700 font-semibold' : ''}>
+                                              {new Date(d.fecha_pago + 'T00:00:00').toLocaleDateString('es-AR')}
+                                              {d.fueraDeTermino && ' (Fuera de térm.)'}
+                                            </span>
+                                          ) : <span className="text-orange-500">Pendiente</span>}
+                                        </TableCell>
                                         <TableCell className="text-right text-sm">{formatMoney(d.rubroB)}</TableCell>
                                         <TableCell className="text-right text-sm">{formatMoney(d.rubroC)}</TableCell>
                                         <TableCell className="text-right text-sm">{formatMoney(d.rubroD)}</TableCell>

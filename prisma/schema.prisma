@@ -190,6 +190,7 @@ model DeclaracionVerificar {
   nombre_oficial    String
   fecha_acto        String
   fecha_vto         String?
+  fecha_pago        String?
   tipo_pago         String   @default("Banco")
   anio              Int      @default(2026)
   nro_escritura     Int      @default(0)

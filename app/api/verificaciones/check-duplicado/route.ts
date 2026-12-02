@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/lib/db';
+import { withRole } from '@/lib/api-auth';
 
-export async function GET(request: NextRequest) {
+export const GET = withRole(['ADMIN', 'EMPLOYEE'])(async (request: NextRequest) => {
   try {
     const { searchParams } = new URL(request.url);
     const registro = searchParams.get('registro');
@@ -27,4 +28,4 @@ export async function GET(request: NextRequest) {
     console.error('Error al verificar duplicado:', error);
     return NextResponse.json({ error: 'Error interno' }, { status: 500 });
   }
-}
+});

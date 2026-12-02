@@ -32,6 +32,7 @@ interface Verificacion {
   nombre_oficial: string;
   fecha_acto: string;
   fecha_vto: string | null;
+  fecha_pago?: string | null;
   tipo_pago: string;
   anio: number;
   nro_escritura: number;
@@ -123,6 +124,8 @@ export function AuditoriaView({ role }: { role: 'ADMIN' | 'EMPLOYEE' }) {
   const [isUpdating, setIsUpdating] = useState(false);
   const [currentPagePendientes, setCurrentPagePendientes] = useState(1);
   const [currentPageDetalle, setCurrentPageDetalle] = useState(1);
+  const [viewedDetailIds, setViewedDetailIds] = useState<Set<string>>(new Set());
+  const [soloExcepciones, setSoloExcepciones] = useState(true);
 
   const fetchData = async (silent = false) => {
     if (!silent) setIsLoading(true);
@@ -379,9 +382,22 @@ export function AuditoriaView({ role }: { role: 'ADMIN' | 'EMPLOYEE' }) {
     totalCalculado: verificaciones.reduce((sum, v) => sum + (v.arancel_calculado || 0), 0),
   };
 
-  const verificacionesPendientes = verificaciones.filter(v => v.estado === 'PENDIENTE_REVISION');
+  const RISK_ORDER: Record<string, number> = { ROJO: 0, AMARILLO: 1, VERDE: 2 };
+
+  // Ordenar cola de pendientes por nivel de riesgo (ROJO -> AMARILLO -> VERDE) y antiguedad (protección MTTR)
+  const verificacionesPendientes = [...verificaciones]
+    .filter(v => v.estado === 'PENDIENTE_REVISION')
+    .sort((a, b) => {
+      const rA = RISK_ORDER[a.nivelRiesgo] ?? 3;
+      const rB = RISK_ORDER[b.nivelRiesgo] ?? 3;
+      if (rA !== rB) return rA - rB;
+      return new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime();
+    });
 
   const filteredData = verificaciones.filter(v => {
+    if (soloExcepciones && !filterNivel && v.nivelRiesgo === 'VERDE') {
+      return false;
+    }
     const matchSearch = (
       v.nombre_oficial.toLowerCase().includes(searchTerm.toLowerCase()) ||
       v.cuit_escribano.includes(searchTerm) ||
@@ -418,31 +434,50 @@ export function AuditoriaView({ role }: { role: 'ADMIN' | 'EMPLOYEE' }) {
     }
   }
 
-  const renderActions = (v: Verificacion) => (
-    <>
-      <Button variant="ghost" size="icon" onClick={() => openPdf(v)} title="Ver PDF" disabled={!v.pdfPath}>
-        <FileText className="w-4 h-4 text-red-500" />
-      </Button>
-      <Button variant="ghost" size="icon" onClick={() => { setSelectedItem(v); setIsDetailOpen(true); }} title="Ver Detalle">
-        <Eye className="w-4 h-4 text-ink/70" />
-      </Button>
-      {v.estado === 'PENDIENTE_REVISION' && (
-        <>
-          <Button variant="ghost" size="icon" onClick={() => handleUpdateEstado(v.id, 'APROBADA')} title="Aprobar" disabled={isUpdating}>
-            <CheckCircle className="w-4 h-4 text-green-600" />
-          </Button>
-          <Button variant="ghost" size="icon" onClick={() => handleRejectClick(v.id)} title="Rechazar" disabled={isUpdating}>
-            <XCircle className="w-4 h-4 text-red-600" />
-          </Button>
-        </>
-      )}
-      {v.pdfPath && (
-        <Button variant="ghost" size="icon" onClick={() => handleReanalizar(v.id)} title="Re-Analizar PDF" disabled={isUpdating}>
-          <RotateCcw className="w-4 h-4 text-wine" />
+  const openDetailDrillDown = (v: Verificacion) => {
+    setViewedDetailIds(prev => {
+      const next = new Set(prev);
+      next.add(v.id);
+      return next;
+    });
+    setSelectedItem(v);
+    setIsDetailOpen(true);
+  };
+
+  const renderActions = (v: Verificacion) => {
+    const requiereDrillDown = v.nivelRiesgo === 'ROJO' && !viewedDetailIds.has(v.id);
+    return (
+      <>
+        <Button variant="ghost" size="icon" onClick={() => openPdf(v)} title="Ver PDF" disabled={!v.pdfPath}>
+          <FileText className="w-4 h-4 text-red-500" />
         </Button>
-      )}
-    </>
-  );
+        <Button variant="ghost" size="icon" onClick={() => openDetailDrillDown(v)} title="Ver Detalle">
+          <Eye className="w-4 h-4 text-ink/70" />
+        </Button>
+        {v.estado === 'PENDIENTE_REVISION' && (
+          <>
+            <Button variant="ghost" size="icon" onClick={() => handleUpdateEstado(v.id, 'APROBADA')} title="Aprobar" disabled={isUpdating}>
+              <CheckCircle className="w-4 h-4 text-green-600" />
+            </Button>
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={() => handleRejectClick(v.id)}
+              title={requiereDrillDown ? 'Debe abrir el detalle antes de rechazar un trámite ROJO' : 'Rechazar'}
+              disabled={isUpdating || requiereDrillDown}
+            >
+              <XCircle className={`w-4 h-4 ${requiereDrillDown ? 'text-red-300' : 'text-red-600'}`} />
+            </Button>
+          </>
+        )}
+        {v.pdfPath && (
+          <Button variant="ghost" size="icon" onClick={() => handleReanalizar(v.id)} title="Re-Analizar PDF" disabled={isUpdating}>
+            <RotateCcw className="w-4 h-4 text-wine" />
+          </Button>
+        )}
+      </>
+    );
+  };
 
   const renderTableRow = (v: Verificacion) => (
     <TableRow key={v.id} className={`hover:bg-muted ${v.nivelRiesgo === 'ROJO' ? 'bg-red-50/30' : v.nivelRiesgo === 'AMARILLO' ? 'bg-yellow-50/30' : ''}`}>
@@ -650,7 +685,15 @@ export function AuditoriaView({ role }: { role: 'ADMIN' | 'EMPLOYEE' }) {
                   <Input placeholder="Buscar por nombre, CUIT, registro..." className="pl-9 focus-visible:ring-primary" value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} />
                 </div>
               </div>
-              <div className="flex flex-wrap gap-2 w-full sm:w-auto">
+              <div className="flex flex-wrap gap-2 w-full sm:w-auto items-center">
+                <Button
+                  variant={soloExcepciones && !filterNivel ? 'default' : 'outline'}
+                  size="sm"
+                  onClick={() => setSoloExcepciones(prev => !prev)}
+                  title="Control por Excepción: ocultar trámites en Verde (sin inconsistencias)"
+                >
+                  {soloExcepciones && !filterNivel ? 'Solo Excepciones (Rojo/Amarillo)' : 'Mostrando Todos'}
+                </Button>
                 <Select value={filterNivel || undefined} onValueChange={(v) => setFilterNivel(v === 'TODOS' ? null : v)}>
                   <SelectTrigger className="w-36"><SelectValue placeholder="Nivel Riesgo" /></SelectTrigger>
                   <SelectContent>

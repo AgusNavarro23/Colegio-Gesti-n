@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/lib/db';
 import { hash } from 'bcryptjs';
 import { z } from 'zod';
-import { verifyToken } from '@/lib/jwt';
+import { getUserFromRequest } from '@/lib/get-user';
 
 const createUserSchema = z.object({
   email: z.string().email('Email inválido'),
@@ -11,31 +11,26 @@ const createUserSchema = z.object({
   role: z.enum(['ADMIN', 'EMPLOYEE', 'CLIENT']),
 });
 
-function getCurrentUser(request: NextRequest) {
-  const token = request.cookies.get('auth-token')?.value;
-  if (!token) {
-    const authHeader = request.headers.get('authorization');
-    const bearerToken = authHeader?.replace('Bearer ', '');
-    if (!bearerToken) return null;
-    try {
-      const decoded = Buffer.from(bearerToken, 'base64').toString('utf8');
-      return JSON.parse(decoded);
-    } catch {
-      return null;
-    }
-  }
-  return verifyToken(token);
-}
-
 export async function GET(request: NextRequest) {
   try {
-    const currentUser = getCurrentUser(request);
-    if (!currentUser || currentUser.role !== 'ADMIN') {
-      return NextResponse.json({ error: 'No autorizado' }, { status: 401 });
+    const currentUser = getUserFromRequest(request);
+    if (!currentUser) {
+      return NextResponse.json({ error: 'No autenticado' }, { status: 401 });
+    }
+    if (currentUser.role !== 'ADMIN') {
+      return NextResponse.json({ error: 'No autorizado' }, { status: 403 });
     }
 
     const users = await db.user.findMany({
       orderBy: { createdAt: 'desc' },
+      select: {
+        id: true,
+        email: true,
+        name: true,
+        role: true,
+        createdAt: true,
+        updatedAt: true,
+      },
     });
 
     return NextResponse.json(users);
@@ -47,9 +42,12 @@ export async function GET(request: NextRequest) {
 
 export async function POST(request: NextRequest) {
   try {
-    const currentUser = getCurrentUser(request);
-    if (!currentUser || currentUser.role !== 'ADMIN') {
-      return NextResponse.json({ error: 'No autorizado' }, { status: 401 });
+    const currentUser = getUserFromRequest(request);
+    if (!currentUser) {
+      return NextResponse.json({ error: 'No autenticado' }, { status: 401 });
+    }
+    if (currentUser.role !== 'ADMIN') {
+      return NextResponse.json({ error: 'No autorizado' }, { status: 403 });
     }
 
     const body = await request.json();

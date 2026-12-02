@@ -1,10 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { PrismaClient } from '@prisma/client';
-import { getUserFromRequest } from '@/lib/get-user';
+import { db as prisma } from '@/lib/db';
+import { requireAuth } from '@/lib/api-auth';
 
-const prisma = new PrismaClient();
-
-export async function GET() {
+export async function GET(request: NextRequest) {
+  const auth = requireAuth(request, ['ADMIN', 'EMPLOYEE']);
+  if ('error' in auth) return auth.error;
   try {
     const declaraciones = await prisma.declaracionJurada.findMany({
       orderBy: { createdAt: 'desc' },
@@ -21,8 +21,10 @@ export async function GET() {
 }
 
 export async function POST(request: NextRequest) {
+  const auth = requireAuth(request, ['ADMIN', 'EMPLOYEE']);
+  if ('error' in auth) return auth.error;
   try {
-    const user = getUserFromRequest(request);
+    const user = auth.user;
     const body = await request.json();
     const { numerodj, codigodj, fecha_acto, fecha_vto, registroId, escribanoId, aranceltip, rubroA, rubroB, rubroC, rubroD, total, detalles } = body;
 
@@ -55,8 +57,10 @@ export async function POST(request: NextRequest) {
 }
 
 export async function PUT(request: NextRequest) {
+  const auth = requireAuth(request, ['ADMIN', 'EMPLOYEE']);
+  if ('error' in auth) return auth.error;
   try {
-    const user = getUserFromRequest(request);
+    const user = auth.user;
     const body = await request.json();
     const { id, numerodj, codigodj, fecha_acto, fecha_vto, registroId, escribanoId, aranceltip, rubroA, rubroB, rubroC, rubroD, total, detalles } = body;
 
@@ -88,7 +92,9 @@ export async function PUT(request: NextRequest) {
   }
 }
 
-export async function DELETE(request: Request) {
+export async function DELETE(request: NextRequest) {
+  const auth = requireAuth(request, ['ADMIN', 'EMPLOYEE']);
+  if ('error' in auth) return auth.error;
   try {
     const { searchParams } = new URL(request.url);
     const id = searchParams.get('id');
@@ -103,8 +109,10 @@ export async function DELETE(request: Request) {
 }
 
 export async function PATCH(request: NextRequest) {
+  const auth = requireAuth(request, ['ADMIN', 'EMPLOYEE']);
+  if ('error' in auth) return auth.error;
   try {
-    const user = getUserFromRequest(request);
+    const user = auth.user;
     const body = await request.json();
     const { djIds, fecha_pago } = body;
 
@@ -120,7 +128,9 @@ export async function PATCH(request: NextRequest) {
         fecha_pago: new Date(fecha_pago),
         updatedById: user?.userId ?? null,
       }
-    });({ message: 'Declaraciones marcadas como pagadas', count: actualizados.count });
+    });
+
+    return NextResponse.json({ message: 'Declaraciones marcadas como pagadas', count: actualizados.count });
   } catch (error) {
     return NextResponse.json({ error: 'Error al procesar el pago' }, { status: 500 });
   }

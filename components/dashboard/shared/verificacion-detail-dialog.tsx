@@ -8,12 +8,13 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import {
-  FileText, Calendar, DollarSign, ListChecks, AlertTriangle, ChevronRight,
+  FileText, Calendar, DollarSign, ListChecks, AlertTriangle,
   X, CheckCircle, CheckCircle2, XCircle, XCircle as XCircleIcon, User,
-  Scale, Hash, TrendingUp, TrendingDown, AlertCircle, Info
+  Scale, Hash, TrendingUp, TrendingDown, AlertCircle, Info, PanelRightClose, PanelRightOpen, Download
 } from 'lucide-react';
 import { totalLiquidacion } from '@/lib/utils';
 import { ConfirmarAprobacionDialog } from './confirmar-aprobacion-dialog';
+import { generarIntimacionVerificacionPDF } from '@/lib/intimacion-pdf';
 
 interface UserBrief {
   id: string;
@@ -29,6 +30,7 @@ interface Verificacion {
   nombre_oficial: string;
   fecha_acto: string;
   fecha_vto: string | null;
+  fecha_pago?: string | null;
   tipo_pago: string;
   anio: number;
   nro_escritura: number;
@@ -108,10 +110,12 @@ const getEstadoBadge = (estado: string) => {
 export function VerificacionDetailDialog({ open, onOpenChange, selectedItem, onUpdateEstado, onConfirmAprobacion, isUpdating }: VerificacionDetailDialogProps) {
   const detailScrollRef = useRef<HTMLDivElement>(null);
   const [showConfirmDialog, setShowConfirmDialog] = useState(false);
+  const [showEmbeddedPdf, setShowEmbeddedPdf] = useState(true);
 
   useEffect(() => {
     if (open && detailScrollRef.current) {
       detailScrollRef.current.scrollTop = 0;
+      setShowEmbeddedPdf(true);
     }
   }, [open]);
 
@@ -154,22 +158,38 @@ export function VerificacionDetailDialog({ open, onOpenChange, selectedItem, onU
     }
   }, [onUpdateEstado, onOpenChange]);
 
+  const hasPdfPreview = Boolean(selectedItem?.pdfPath && showEmbeddedPdf);
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogTitle className="sr-only">Detalle de Verificacion</DialogTitle>
-      <DialogContent className="w-[96vw] max-w-[96vw] sm:max-w-[95vw] lg:max-w-5xl h-[90vh] sm:h-[85vh] flex flex-col p-0 overflow-hidden bg-white gap-0 [&>button]:hidden">
+      <DialogContent className={`w-[96vw] max-w-[96vw] sm:max-w-[95vw] ${hasPdfPreview ? 'lg:max-w-7xl' : 'lg:max-w-5xl'} h-[90vh] sm:h-[88vh] flex flex-col p-0 overflow-hidden bg-white gap-0 [&>button]:hidden`}>
         {/* Header */}
         <div className="flex justify-between items-center px-4 sm:px-6 py-3 sm:py-4 border-b bg-[#4c4c4e] flex-none">
           <h2 className="text-base sm:text-xl font-semibold text-white flex items-center gap-2">
             <FileText className="w-5 h-5" /> Detalle de Verificacion
           </h2>
-          <button onClick={() => onOpenChange(false)} className="p-2 text-white hover:bg-white/10 rounded-full transition-colors">
-            <X className="w-6 h-6" />
-          </button>
+          <div className="flex items-center gap-2">
+            {selectedItem?.pdfPath && (
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => setShowEmbeddedPdf(prev => !prev)}
+                className="text-white hover:bg-white/10 text-xs hidden lg:inline-flex"
+              >
+                {showEmbeddedPdf ? <PanelRightClose className="w-4 h-4 mr-1.5" /> : <PanelRightOpen className="w-4 h-4 mr-1.5" />}
+                {showEmbeddedPdf ? 'Ocultar Visor PDF' : 'Mostrar Visor PDF'}
+              </Button>
+            )}
+            <button onClick={() => onOpenChange(false)} className="p-2 text-white hover:bg-white/10 rounded-full transition-colors">
+              <X className="w-6 h-6" />
+            </button>
+          </div>
         </div>
 
         {selectedItem && (
-          <div ref={detailScrollRef} className="flex-1 overflow-y-auto p-4 sm:p-6 bg-muted/30">
+          <div className="flex-1 min-h-0 flex flex-col lg:flex-row overflow-hidden">
+          <div ref={detailScrollRef} className={`${hasPdfPreview ? 'lg:w-7/12 lg:border-r' : 'w-full'} flex-1 overflow-y-auto p-4 sm:p-6 bg-muted/30`}>
             {/* Info Cards */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
               <Card className="shadow-sm">
@@ -518,16 +538,48 @@ export function VerificacionDetailDialog({ open, onOpenChange, selectedItem, onU
             </Card>
 
             {/* Botones de Accion */}
-            {selectedItem.estado === 'PENDIENTE_REVISION' && (
-              <div className="flex gap-3 justify-end">
-                <Button variant="outline" onClick={() => handleReject(selectedItem.id)} disabled={isUpdating} className="border-red-300 text-red-600 hover:bg-red-50">
-                  <XCircleIcon className="w-4 h-4 mr-2" /> Rechazar
+            <div className="flex flex-wrap gap-3 justify-end">
+              {(selectedItem.nivelRiesgo !== 'VERDE' || selectedItem.estado === 'RECHAZADA') && (
+                <Button
+                  variant="outline"
+                  onClick={() => generarIntimacionVerificacionPDF(selectedItem)}
+                  className="border-primary/40 text-primary hover:bg-primary/5"
+                >
+                  <Download className="w-4 h-4 mr-2" /> Generar Intimación (PDF)
                 </Button>
-                <Button onClick={() => setShowConfirmDialog(true)} disabled={isUpdating} className="bg-green-600 hover:bg-green-700">
-                  <CheckCircle2 className="w-4 h-4 mr-2" /> Aprobar
-                </Button>
+              )}
+              {selectedItem.estado === 'PENDIENTE_REVISION' && (
+                <>
+                  <Button variant="outline" onClick={() => handleReject(selectedItem.id)} disabled={isUpdating} className="border-red-300 text-red-600 hover:bg-red-50">
+                    <XCircleIcon className="w-4 h-4 mr-2" /> Rechazar
+                  </Button>
+                  <Button onClick={() => setShowConfirmDialog(true)} disabled={isUpdating} className="bg-green-600 hover:bg-green-700">
+                    <CheckCircle2 className="w-4 h-4 mr-2" /> Aprobar
+                  </Button>
+                </>
+              )}
+            </div>
+          </div>
+
+          {hasPdfPreview && selectedItem.pdfPath && (
+            <div className="lg:w-5/12 h-72 lg:h-full flex flex-col bg-neutral-100 border-t lg:border-t-0">
+              <div className="px-3 py-2 border-b bg-white flex items-center justify-between text-xs text-ink/80">
+                <span className="font-medium truncate">Visor PDF Integrado: {selectedItem.archivoOrigen}</span>
+                <button
+                  type="button"
+                  onClick={() => window.open(selectedItem.pdfPath!, '_blank')}
+                  className="text-primary hover:underline shrink-0 ml-2"
+                >
+                  Nueva pestaña
+                </button>
               </div>
-            )}
+              <iframe
+                src={`${selectedItem.pdfPath}#toolbar=1`}
+                title={`Visor PDF ${selectedItem.archivoOrigen}`}
+                className="w-full flex-1 border-0 bg-white"
+              />
+            </div>
+          )}
           </div>
         )}
 

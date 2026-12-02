@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/lib/db';
+import { withRole } from '@/lib/api-auth';
 
-export async function GET(request: NextRequest) {
+export const GET = withRole(['ADMIN', 'EMPLOYEE'])(async (request: NextRequest) => {
   try {
     const { searchParams } = new URL(request.url);
     const fechaParam = searchParams.get('fecha');
@@ -32,4 +33,4 @@ export async function GET(request: NextRequest) {
   } catch (error) {
     return NextResponse.json({ error: 'Error al obtener configuracion activa' }, { status: 500 });
   }
-}
+});

@@ -7,13 +7,14 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
-import { Loader2, RefreshCcw, DollarSign, FileText, Target, Zap, BarChart3, Users, Settings, Calendar } from 'lucide-react';
+import { Loader2, RefreshCcw, DollarSign, Target, Zap, BarChart3, Users, Settings, Calendar, Download } from 'lucide-react';
 import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
   LineChart, Line
 } from 'recharts';
 import { EscribanosKpiDialog } from '../shared/escribanos-kpi-dialog';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import Link from 'next/link';
 
 interface KPIData {
@@ -29,11 +30,21 @@ interface KPIData {
     escribanosEnMora: number;
     aporteMinimoMensual: number;
   };
+  cliente: {
+    mttrMinutos: number;
+    tasaCalidadDeclarativa: number;
+    calidadPorEscribano: { nombre: string; cuit: string; total: number; enVerde: number; tasaVerde: number }[];
+  };
   procesos: {
     totalVerificaciones: number;
     ratioSTP: number;
     mttrMinutos: number;
     topOfensores: { nombre: string; count: number; cuit: string }[];
+    tasaRechazoEfectivo: number;
+    tasaCorreccionAsistida: number;
+    rechazadasEfectivas: number;
+    corregidasAsistidas: number;
+    totalObservadasResueltas: number;
   };
   ia: {
     tasaFalsosPositivos: number;
@@ -177,6 +188,7 @@ export function TableroComandoView({ role }: { role: 'ADMIN' }) {
   const [kpiDialogTipo, setKpiDialogTipo] = useState<'cumplimiento' | 'mora'>('cumplimiento');
   const [kpiDialogData, setKpiDialogData] = useState<any>(null);
   const [isKpiLoading, setIsKpiLoading] = useState(false);
+  const [calidadDialogOpen, setCalidadDialogOpen] = useState(false);
 
   const fetchConfigActiva = async () => {
     try {
@@ -232,6 +244,19 @@ export function TableroComandoView({ role }: { role: 'ADMIN' }) {
     return (
       <DashboardLayout role={role} title="Tablero de Comando">
         <div className="flex justify-center p-20"><Loader2 className="animate-spin text-primary w-10 h-10" /></div>
+      </DashboardLayout>
+    );
+  }
+
+  if (!data) {
+    return (
+      <DashboardLayout role={role} title="Tablero de Comando">
+        <div className="flex flex-col items-center justify-center p-20 gap-3 text-ash">
+          <p className="text-sm">No se pudieron cargar los indicadores.</p>
+          <Button variant="outline" size="sm" onClick={fetchData}>
+            <RefreshCcw className="w-4 h-4 mr-2" /> Reintentar
+          </Button>
+        </div>
       </DashboardLayout>
     );
   }
@@ -305,7 +330,7 @@ export function TableroComandoView({ role }: { role: 'ADMIN' }) {
                   { start: 5, end: 15, color: '#eab308' },
                   { start: 15, end: 50, color: '#dc2626' },
                 ]}
-                subtitle={`${data!.financiero.escribanosEnMora} en mora`}
+                subtitle={`${data!.financiero.escribanosEnMora} de ${data!.financiero.escribanosActivos} fuera de térm.`}
                 onClick={() => fetchEscribanosKpi('mora')}
               />
             </div>
@@ -325,6 +350,17 @@ export function TableroComandoView({ role }: { role: 'ADMIN' }) {
                 ]}
                 subtitle="Tiempo medio resolucion"
               />
+              <GaugeChart
+                value={data!.cliente.tasaCalidadDeclarativa}
+                label="Calidad Declarativa"
+                segments={[
+                  { start: 0, end: 65, color: '#dc2626' },
+                  { start: 65, end: 85, color: '#eab308' },
+                  { start: 85, end: 100, color: '#10b981' },
+                ]}
+                subtitle={`${data!.charts.distribucionRiesgo.verde} en Verde (${data!.cliente.calidadPorEscribano.length} escribanos)`}
+                onClick={() => setCalidadDialogOpen(true)}
+              />
             </div>
           </div>
 
@@ -342,14 +378,35 @@ export function TableroComandoView({ role }: { role: 'ADMIN' }) {
                 ]}
                 subtitle={`${data!.procesos.totalVerificaciones} verificaciones`}
               />
+              <GaugeChart
+                value={data!.procesos.tasaRechazoEfectivo}
+                label="Rechazo Efectivo"
+                segments={[
+                  { start: 0, end: 35, color: '#10b981' },
+                  { start: 35, end: 65, color: '#eab308' },
+                  { start: 65, end: 100, color: '#dc2626' },
+                ]}
+                subtitle={`Asistida: ${data!.procesos.tasaCorreccionAsistida.toFixed(1)}% (${data!.procesos.corregidasAsistidas}/${data!.procesos.totalObservadasResueltas})`}
+              />
             </div>
           </div>
 
           {/* Perspectiva de Crecimiento y Aprendizaje */}
           <div>
-            <h2 className="text-lg font-bold text-primary mb-3 flex items-center gap-2">
-              <BarChart3 className="w-4 h-4" /> Crecimiento y Aprendizaje
-            </h2>
+            <div className="flex items-center justify-between mb-3">
+              <h2 className="text-lg font-bold text-primary flex items-center gap-2">
+                <BarChart3 className="w-4 h-4" /> Crecimiento y Aprendizaje
+              </h2>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => window.open('/api/verificaciones/active-learning?download=1', '_blank')}
+                className="text-xs gap-1.5"
+                title="Descargar falsos positivos aprobados para ajuste fino del Golden Dataset (O-02)"
+              >
+                <Download className="w-3.5 h-3.5" /> Active Learning (JSON)
+              </Button>
+            </div>
             <div className="flex flex-wrap justify-center gap-4">
               <GaugeChart value={data!.ia.tasaFalsosPositivos} label="Falsos Positivos"
                 segments={[
@@ -465,6 +522,60 @@ export function TableroComandoView({ role }: { role: 'ADMIN' }) {
         tipo={kpiDialogTipo}
         data={kpiDialogData}
       />
+
+      {/* Modal Calidad Declarativa por Escribano (KPI 6) */}
+      <Dialog open={calidadDialogOpen} onOpenChange={setCalidadDialogOpen}>
+        <DialogContent className="sm:max-w-2xl max-h-[80vh] flex flex-col">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <Users className="w-5 h-5 text-primary" />
+              Calidad Declarativa por Escribano (% en Verde al Primer Ingreso)
+            </DialogTitle>
+            <DialogDescription>
+              Ordenado de menor a mayor porcentaje para priorizar asesoramiento preventivo.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="flex-1 overflow-y-auto">
+            {data!.cliente.calidadPorEscribano.length === 0 ? (
+              <p className="text-sm text-ash text-center py-8">Sin verificaciones registradas en el período.</p>
+            ) : (
+              <Table>
+                <TableHeader className="bg-muted">
+                  <TableRow>
+                    <TableHead>Escribano</TableHead>
+                    <TableHead>CUIT</TableHead>
+                    <TableHead className="text-right">En Verde</TableHead>
+                    <TableHead className="text-right">Total</TableHead>
+                    <TableHead className="text-right">% Calidad</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {data!.cliente.calidadPorEscribano.map((esc, i) => (
+                    <TableRow key={i}>
+                      <TableCell className="font-medium text-sm">{esc.nombre}</TableCell>
+                      <TableCell className="text-xs text-ink/70">{esc.cuit}</TableCell>
+                      <TableCell className="text-right text-sm">{esc.enVerde}</TableCell>
+                      <TableCell className="text-right text-sm">{esc.total}</TableCell>
+                      <TableCell className="text-right">
+                        <Badge className={
+                          esc.tasaVerde >= 85 ? 'bg-green-100 text-green-800' :
+                          esc.tasaVerde >= 65 ? 'bg-amber-100 text-amber-800' :
+                          'bg-red-100 text-red-800'
+                        }>
+                          {esc.tasaVerde.toFixed(1)}%
+                        </Badge>
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            )}
+          </div>
+          <DialogFooter>
+            <Button onClick={() => setCalidadDialogOpen(false)}>Cerrar</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </DashboardLayout>
   );
 }

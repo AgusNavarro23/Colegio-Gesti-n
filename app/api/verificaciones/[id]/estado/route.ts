@@ -1,6 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { Prisma } from '@prisma/client';
 import { db } from '@/lib/db';
-import { getUserFromRequest } from '@/lib/get-user';
+import { requireAuth } from '@/lib/api-auth';
+import { calcularHonorarioConRegla, calcularPorcentajeSobreTotal } from '@/lib/aranceles';
+
+type DbClient = Prisma.TransactionClient | typeof db;
 
 const FERIADOS = ['01-01-2026', '17-02-2026', '03-03-2026', '24-03-2026', '02-04-2026', '10-04-2026', '01-05-2026', '25-05-2026', '20-06-2026', '09-07-2026', '20-07-2026', '17-08-2026', '12-10-2026', '10-11-2026', '08-12-2026', '25-12-2026'];
 
@@ -20,8 +24,8 @@ function addBusinessDays(startDate: Date, days: number): Date {
   return current;
 }
 
-async function findArancelByDescripcion(descripcion: string) {
-  const aranceles = await db.arancel.findMany({ include: { reglas: true } });
+async function findArancelByDescripcion(client: DbClient, descripcion: string) {
+  const aranceles = await client.arancel.findMany({ include: { reglas: true } });
   let bestMatch: any = null;
   let bestScore = 0;
   const descLower = descripcion.toLowerCase().trim();
@@ -41,64 +45,13 @@ async function findArancelByDescripcion(descripcion: string) {
   return bestScore >= 0.3 ? bestMatch : null;
 }
 
-function seleccionarRegla(arancel: any, monto: number, cantidadActos: number) {
-  const reglas = arancel.reglas || [];
-  if (reglas.length === 0) return null;
-
-  if (monto === 0) {
-    const r = reglas.find((r: any) => r.tipo === 'EXENTO');
-    if (r) return r;
-  }
-  if (cantidadActos > 1) {
-    const r = reglas.find((r: any) => r.tipo === 'COMBINADO');
-    if (r) return r;
-  }
-  const r = reglas.find((r: any) => r.tipo === 'INDIVIDUAL');
-  return r || null;
-}
-
-function calcularHonorarioConRegla(monto: number, arancel: any, cantidadActos: number): number {
-  const regla = seleccionarRegla(arancel, monto, cantidadActos);
-  const params = regla || arancel;
-  const minimo = params.minimo || 0;
-  const maximo = params.maximo || 0;
-  const porcentaje1 = params.porcentaje1 || 0;
-  const porcentaje2 = params.porcentaje2 || 0;
-  const porcentaje3 = params.porcentaje3 || 0;
-  const tc = params.tipoCalculo || 'NORMAL';
-
-  if (tc === 'PORCENTAJE_SOBRE_TOTAL') return 0;
-
-  let honorario = 0;
-  if (maximo > 0 && monto > maximo && porcentaje2 > 0) {
-    const base = porcentaje1 > 0 ? maximo * (porcentaje1 / 100) : minimo;
-    const excedente = monto - maximo;
-    const extra = porcentaje2 > 0 ? excedente * (porcentaje2 / 100) : 0;
-    honorario = base + extra;
-  } else {
-    honorario = porcentaje1 > 0 ? monto * (porcentaje1 / 100) : 0;
-  }
-  if (minimo > 0 && honorario < minimo) honorario = minimo;
-  if (porcentaje3 > 0) honorario += (porcentaje3 / 100) * honorario;
-  return Math.round(honorario * 100) / 100;
-}
-
-function calcularPorcentajeSobreTotal(arancel: any, monto: number, subtotalNormal: number, cantidadActos: number): number {
-  const regla = seleccionarRegla(arancel, monto, cantidadActos);
-  const params = regla || arancel;
-  const tc = params.tipoCalculo || 'NORMAL';
-  if (tc !== 'PORCENTAJE_SOBRE_TOTAL') return 0;
-  const porcentaje3 = params.porcentaje3 || 0;
-  return subtotalNormal * (porcentaje3 / 100);
-}
-
-async function getNextNumeroDJ(registroId: string, anio: number): Promise<string> {
-  const existing = await db.declaracionJurada.findMany({ where: { registroId, anio }, orderBy: { numerodj: 'asc' }, select: { numerodj: true } });
+async function getNextNumeroDJ(client: DbClient, registroId: string, anio: number): Promise<string> {
+  const existing = await client.declaracionJurada.findMany({ where: { registroId, anio }, orderBy: { numerodj: 'asc' }, select: { numerodj: true } });
   const nums = existing.map(e => parseInt(e.numerodj, 10)).filter(n => !isNaN(n));
   return (nums.length > 0 ? Math.max(...nums) + 1 : 1).toString();
 }
 
-async function calcularDetalles(actos: any[]): Promise<any[]> {
+async function calcularDetalles(client: DbClient, actos: any[]): Promise<any[]> {
   if (!Array.isArray(actos) || actos.length === 0) return [];
 
   const cantidadActos = actos.length;
@@ -109,7 +62,7 @@ async function calcularDetalles(actos: any[]): Promise<any[]> {
     const descripcion = acto.descripcion || '';
     const monto = parseFloat(acto.monto || 0);
     if (descripcion) {
-      const arancel = await findArancelByDescripcion(descripcion);
+      const arancel = await findArancelByDescripcion(client, descripcion);
       if (arancel) {
         const honorario = calcularHonorarioConRegla(monto, arancel, cantidadActos);
         subtotalNormal += honorario;
@@ -136,8 +89,10 @@ export async function PATCH(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
+  const auth = requireAuth(request, ['ADMIN', 'EMPLOYEE']);
+  if ('error' in auth) return auth.error;
   try {
-    const user = getUserFromRequest(request);
+    const user = auth.user;
     const { id } = await params;
 
     if (!id) {
@@ -162,31 +117,31 @@ export async function PATCH(
       return NextResponse.json({ error: 'Verificacion no encontrada' }, { status: 404 });
     }
 
-    const updated = await db.declaracionVerificar.update({
-      where: { id },
-      data: {
-        estado,
-        ...(observacion !== undefined && { observacion }),
-        updatedById: user?.userId ?? null,
-      },
-    });
+    const updated = await db.$transaction(async (tx) => {
+      const upd = await tx.declaracionVerificar.update({
+        where: { id },
+        data: {
+          estado,
+          ...(observacion !== undefined && { observacion }),
+          ...(overrides.fecha_vto !== undefined && { fecha_vto: overrides.fecha_vto || null }),
+          ...(fecha_pago !== undefined && { fecha_pago: fecha_pago || null }),
+          updatedById: user.userId ?? null,
+        },
+      });
 
-    console.log(`Verificacion ${id} actualizada a ${estado}`);
-
-    if (estado === 'APROBADA') {
-      try {
+      if (estado === 'APROBADA') {
         let registroId = overrides.registroId || verificacion.registroId;
         let registro = registroId
-          ? await db.registro.findUnique({ where: { numero: registroId } })
+          ? await tx.registro.findUnique({ where: { numero: registroId } })
           : null;
 
         if (!registro) {
-          registro = await db.registro.findUnique({ where: { numero: (overrides.nro_registro || verificacion.nro_registro).toString() } });
+          registro = await tx.registro.findUnique({ where: { numero: (overrides.nro_registro || verificacion.nro_registro).toString() } });
         }
 
         let escribanoId = overrides.escribanoId || verificacion.escribanoId;
         let escribano = escribanoId
-          ? await db.escribano.findUnique({ where: { id: escribanoId } })
+          ? await tx.escribano.findUnique({ where: { id: escribanoId } })
           : null;
 
         if (!escribano) {
@@ -194,7 +149,7 @@ export async function PATCH(
           if (cuit && cuit !== 'No encontrado') {
             const partes = cuit.split('-');
             const dni = partes.length === 3 ? partes[1].replace(/^0+/, '') : cuit.replace(/\D/g, '').slice(2, -1).replace(/^0+/, '');
-            escribano = await db.escribano.findFirst({ where: { dni } });
+            escribano = await tx.escribano.findFirst({ where: { dni } });
           }
         }
 
@@ -206,19 +161,26 @@ export async function PATCH(
 
           let fechaVtoDate: Date;
           if (overrides.fecha_vto) {
-            fechaVtoDate = new Date(overrides.fecha_vto + 'T00:00:00');
+            fechaVtoDate = overrides.fecha_vto.includes('/')
+              ? new Date(overrides.fecha_vto.split('/').reverse().join('-') + 'T00:00:00')
+              : new Date(overrides.fecha_vto + 'T00:00:00');
           } else if (verificacion.fecha_vto && verificacion.fecha_vto !== 'No encontrado' && verificacion.fecha_vto.includes('/')) {
             fechaVtoDate = new Date(verificacion.fecha_vto.split('/').reverse().join('-') + 'T00:00:00');
+          } else if (verificacion.fecha_vto && verificacion.fecha_vto !== 'No encontrado' && /^\d{4}-\d{2}-\d{2}/.test(verificacion.fecha_vto)) {
+            fechaVtoDate = new Date(verificacion.fecha_vto.slice(0, 10) + 'T00:00:00');
           } else {
             fechaVtoDate = addBusinessDays(fechaActoDate, 15);
           }
 
           const anio = overrides.anio || verificacion.anio || fechaActoDate.getFullYear();
-          const numerodj = overrides.numerodj || (verificacion.nro_escritura ? String(verificacion.nro_escritura) : await getNextNumeroDJ(registro.numero, anio));
+          const numerodj = overrides.numerodj || (verificacion.nro_escritura ? String(verificacion.nro_escritura) : await getNextNumeroDJ(tx, registro.numero, anio));
           const codigodj = overrides.codigodj || (verificacion.codigo_dj ? String(verificacion.codigo_dj) : `AUTO-${Date.now()}`);
-          const fp = fecha_pago ? new Date(fecha_pago + 'T00:00:00') : new Date();
+          const fechaPagoRaw = fecha_pago || verificacion.fecha_pago;
+          const fp = fechaPagoRaw
+            ? new Date((fechaPagoRaw.includes('/') ? fechaPagoRaw.split('/').reverse().join('-') : fechaPagoRaw.slice(0, 10)) + 'T00:00:00')
+            : new Date();
 
-          const existingDJ = await db.declaracionJurada.findFirst({
+          const existingDJ = await tx.declaracionJurada.findFirst({
             where: { registroId: registro.numero, anio, numerodj, codigodj },
           });
 
@@ -228,9 +190,9 @@ export async function PATCH(
               try { actos = JSON.parse(verificacion.actos_resumen); } catch { actos = []; }
             }
 
-            const detallesCreate = await calcularDetalles(actos || []);
+            const detallesCreate = await calcularDetalles(tx, actos || []);
 
-            await db.declaracionJurada.create({
+            await tx.declaracionJurada.create({
               data: {
                 numerodj,
                 codigodj,
@@ -248,21 +210,16 @@ export async function PATCH(
                 total: overrides.total !== undefined ? overrides.total : verificacion.total_general,
                 registroId: registro.numero,
                 escribanoId: escribano.id,
-                createdById: verificacion.createdById || user?.userId,
+                createdById: verificacion.createdById || user.userId,
                 detalles: { create: detallesCreate },
               },
             });
-            console.log(`DJ creada para verificacion ${id} con ${detallesCreate.length} detalles`);
-          } else {
-            console.log(`DJ ya existe para verificacion ${id}, saltando creacion`);
           }
-        } else {
-          console.log(`No se pudo crear DJ: registro=${!!registro}, escribano=${!!escribano}`);
         }
-      } catch (e) {
-        console.error('Error al crear DJ desde aprobacion manual:', e);
       }
-    }
+
+      return upd;
+    });
 
     return NextResponse.json(updated);
   } catch (error) {

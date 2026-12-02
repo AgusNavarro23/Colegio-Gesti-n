@@ -37,7 +37,7 @@ export function EscribanosView({ role }: { role: 'ADMIN' | 'EMPLOYEE' }) {
   const [isUploadModalOpen, setIsUploadModalOpen] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
   const [formData, setFormData] = useState({
-    nombre: '', matricula: '', condicion: 'Titular', estado: 'Activo', registroId: '', categoria: 'D'
+    nombre: '', matricula: '', dni: '', cuit: '', fechaHabilitacion: '', condicion: 'Titular', estado: 'Activo', registroId: '', categoria: 'D'
   });
 
   // Estados para Modal de Selección de Año
@@ -368,16 +368,31 @@ export function EscribanosView({ role }: { role: 'ADMIN' | 'EMPLOYEE' }) {
     setEditingItem(item);
     if (item) {
       const regId = item.registro ? item.registro.numero : '';
-      setFormData({ nombre: item.nombre, matricula: item.matricula, condicion: item.condicion, estado: item.estado, registroId: regId, categoria: item.categoria || 'D' });
+      const fechaHab = item.fechaHabilitacion ? new Date(item.fechaHabilitacion).toISOString().split('T')[0] : '';
+      setFormData({
+        nombre: item.nombre || '',
+        matricula: item.matricula || '',
+        dni: item.dni || '',
+        cuit: item.cuit || '',
+        fechaHabilitacion: fechaHab,
+        condicion: item.condicion || 'Titular',
+        estado: item.estado || 'Activo',
+        registroId: regId,
+        categoria: item.categoria || 'D',
+      });
       setRegistroSearch(regId);
     } else {
-      setFormData({ nombre: '', matricula: '', condicion: 'Titular', estado: 'Activo', registroId: '', categoria: 'D' });
+      setFormData({ nombre: '', matricula: '', dni: '', cuit: '', fechaHabilitacion: '', condicion: 'Titular', estado: 'Activo', registroId: '', categoria: 'D' });
       setRegistroSearch('');
     }
     setIsModalOpen(true);
   };
 
   const handleSave = async () => {
+    if (!formData.nombre.trim() || !formData.matricula.trim() || !formData.dni.trim()) {
+      Swal.fire({ icon: 'warning', title: 'Campos obligatorios', text: 'Nombre, Matrícula y DNI son obligatorios.', confirmButtonText: 'Aceptar', allowOutsideClick: false, allowEscapeKey: false });
+      return;
+    }
     setIsSaving(true);
     try {
       const method = editingItem ? 'PUT' : 'POST';
@@ -872,6 +887,11 @@ export function EscribanosView({ role }: { role: 'ADMIN' | 'EMPLOYEE' }) {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                <div className="space-y-2"><Label>Nombre Completo</Label><Input value={formData.nombre} onChange={(e) => setFormData({...formData, nombre: e.target.value})} /></div>
                <div className="space-y-2"><Label>Matrícula</Label><Input value={formData.matricula} onChange={(e) => setFormData({...formData, matricula: e.target.value})} /></div>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+               <div className="space-y-2"><Label>DNI</Label><Input value={formData.dni} onChange={(e) => setFormData({...formData, dni: e.target.value})} placeholder="Ej: 30123456" /></div>
+               <div className="space-y-2"><Label>CUIT (Opcional)</Label><Input value={formData.cuit} onChange={(e) => setFormData({...formData, cuit: e.target.value})} placeholder="Ej: 20-30123456-9" /></div>
+               <div className="space-y-2"><Label>Habilitación (Opcional)</Label><Input type="date" value={formData.fechaHabilitacion} onChange={(e) => setFormData({...formData, fechaHabilitacion: e.target.value})} /></div>
             </div>
             <div className="space-y-2 relative">
               <Label>Registro Asignado (Opcional)</Label>

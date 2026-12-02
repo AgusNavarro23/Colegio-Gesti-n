@@ -9,6 +9,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Plus, Trash2, CheckCircle2, X, Loader2 } from 'lucide-react';
 import { totalLiquidacion } from '@/lib/utils';
+import { feriados } from '@/lib/feriados';
 
 interface UserBrief {
   id: string;
@@ -24,6 +25,7 @@ interface Verificacion {
   nombre_oficial: string;
   fecha_acto: string;
   fecha_vto: string | null;
+  fecha_pago?: string | null;
   tipo_pago: string;
   anio: number;
   nro_escritura: number;
@@ -75,13 +77,37 @@ interface ActoRow {
   monto: number;
 }
 
-function toDateInputValue(dateStr: string): string {
-  if (!dateStr) return '';
-  if (dateStr.includes('/')) {
-    const partes = dateStr.split('/');
-    return `${partes[2]}-${partes[1].padStart(2, '0')}-${partes[0].padStart(2, '0')}`;
+function toDateInputValue(dateStr: string | null | undefined): string {
+  const trimmed = (dateStr || '').trim();
+  if (!trimmed || trimmed.toLowerCase() === 'no encontrado') return '';
+  if (trimmed.includes('/')) {
+    const partes = trimmed.split('/');
+    if (partes.length === 3 && partes[2].length === 4) {
+      return `${partes[2]}-${partes[1].padStart(2, '0')}-${partes[0].padStart(2, '0')}`;
+    }
+    return '';
   }
-  return dateStr;
+  if (/^\d{4}-\d{2}-\d{2}/.test(trimmed)) {
+    return trimmed.slice(0, 10);
+  }
+  return '';
+}
+
+function addBusinessDaysInput(startDateStr: string, daysToAdd: number): string {
+  if (!startDateStr) return '';
+  const current = new Date(startDateStr + 'T00:00:00');
+  if (isNaN(current.getTime())) return '';
+  let added = 0;
+  while (added < daysToAdd) {
+    current.setDate(current.getDate() + 1);
+    const day = String(current.getDate()).padStart(2, '0');
+    const month = String(current.getMonth() + 1).padStart(2, '0');
+    const year = current.getFullYear();
+    const formatted = `${day}-${month}-${year}`;
+    const isWeekend = current.getDay() === 0 || current.getDay() === 6;
+    if (!isWeekend && !feriados.includes(formatted)) added++;
+  }
+  return current.toISOString().split('T')[0];
 }
 
 function fromDateInputValue(dateStr: string): string {
@@ -136,9 +162,14 @@ export function ConfirmarAprobacionDialog({ open, onOpenChange, verificacion, on
     setEscribanoId(verificacion.escribanoId || '');
     setNumerodj(verificacion.nro_escritura ? String(verificacion.nro_escritura) : '');
     setCodigodj(verificacion.codigo_dj ? String(verificacion.codigo_dj) : '');
-    setFechaActo(toDateInputValue(verificacion.fecha_acto));
-    setFechaVto(toDateInputValue(verificacion.fecha_vto || ''));
-    setFechaPago(new Date().toISOString().split('T')[0]);
+    const fechaActoVal = toDateInputValue(verificacion.fecha_acto);
+    const fechaVtoPdf = toDateInputValue(verificacion.fecha_vto);
+    const fechaVtoVal = fechaVtoPdf || (fechaActoVal ? addBusinessDaysInput(fechaActoVal, 15) : '');
+    const fechaPagoVal = toDateInputValue(verificacion.fecha_pago) || new Date().toISOString().split('T')[0];
+
+    setFechaActo(fechaActoVal);
+    setFechaVto(fechaVtoVal);
+    setFechaPago(fechaPagoVal);
     setTipoPago(verificacion.tipo_pago || 'Banco');
     setAnio(verificacion.anio || new Date().getFullYear());
     setAranceltip(verificacion.arancel_tip || 0);
@@ -186,9 +217,8 @@ export function ConfirmarAprobacionDialog({ open, onOpenChange, verificacion, on
     if (numerodj !== String(verificacion.nro_escritura)) datos.numerodj = numerodj;
     if (codigodj !== String(verificacion.codigo_dj)) datos.codigodj = codigodj;
     if (fechaActo !== toDateInputValue(verificacion.fecha_acto)) datos.fecha_acto = fromDateInputValue(fechaActo);
-    if (fechaVto !== toDateInputValue(verificacion.fecha_vto || '')) datos.fecha_vto = fechaVto;
-    const defaultFechaPago = new Date().toISOString().split('T')[0];
-    if (fechaPago !== defaultFechaPago) datos.fecha_pago = fechaPago;
+    if (fechaVto && fechaVto !== toDateInputValue(verificacion.fecha_vto)) datos.fecha_vto = fechaVto;
+    if (fechaPago) datos.fecha_pago = fechaPago;
     if (tipoPago !== verificacion.tipo_pago) datos.tipo_pago = tipoPago;
     if (anio !== verificacion.anio) datos.anio = anio;
     if (aranceltip !== verificacion.arancel_tip) datos.aranceltip = aranceltip;

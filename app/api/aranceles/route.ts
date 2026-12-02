@@ -1,10 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { PrismaClient } from '@prisma/client';
-import { getUserFromRequest } from '@/lib/get-user';
+import { db as prisma } from '@/lib/db';
+import { requireAuth } from '@/lib/api-auth';
 
-const prisma = new PrismaClient();
-
-export async function GET() {
+export async function GET(request: NextRequest) {
+  const auth = requireAuth(request, ['ADMIN', 'EMPLOYEE']);
+  if ('error' in auth) return auth.error;
   try {
     const aranceles = await prisma.arancel.findMany({
       orderBy: { codigoRenta: 'asc' },
@@ -23,8 +23,10 @@ const parseNumber = (val: any) => {
 };
 
 export async function POST(request: NextRequest) {
+  const auth = requireAuth(request, ['ADMIN', 'EMPLOYEE']);
+  if ('error' in auth) return auth.error;
   try {
-    const user = getUserFromRequest(request);
+    const user = auth.user;
     const body = await request.json();
     const { codigo, descripcion, tipoCalculo, minimo, maximo, porcentaje1, porcentaje2, porcentaje3, adicional, observaciones, reglas } = body;
 
@@ -72,8 +74,10 @@ export async function POST(request: NextRequest) {
 }
 
 export async function PUT(request: NextRequest) {
+  const auth = requireAuth(request, ['ADMIN', 'EMPLOYEE']);
+  if ('error' in auth) return auth.error;
   try {
-    const user = getUserFromRequest(request);
+    const user = auth.user;
     const body = await request.json();
     const { id, codigo, descripcion, tipoCalculo, minimo, maximo, porcentaje1, porcentaje2, porcentaje3, adicional, observaciones, reglas } = body;
 
@@ -125,7 +129,9 @@ export async function PUT(request: NextRequest) {
   }
 }
 
-export async function DELETE(request: Request) {
+export async function DELETE(request: NextRequest) {
+  const auth = requireAuth(request, ['ADMIN', 'EMPLOYEE']);
+  if ('error' in auth) return auth.error;
   try {
     const { searchParams } = new URL(request.url);
     const id = searchParams.get('id');

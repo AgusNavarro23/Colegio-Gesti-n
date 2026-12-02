@@ -1,7 +1,35 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/lib/db';
+import { withRole } from '@/lib/api-auth';
 
-export async function GET(request: NextRequest) {
+function parseFechaVerificacion(fechaStr: string | null | undefined): Date | null {
+  if (!fechaStr) return null;
+  const trimmed = fechaStr.trim();
+  if (!trimmed || trimmed.toLowerCase() === 'no encontrado') return null;
+
+  if (/^\d{2}\/\d{2}\/\d{4}$/.test(trimmed)) {
+    const [d, m, y] = trimmed.split('/').map(Number);
+    const parsed = new Date(y, m - 1, d);
+    return isNaN(parsed.getTime()) ? null : parsed;
+  }
+
+  if (/^\d{4}-\d{2}-\d{2}/.test(trimmed)) {
+    const [y, m, d] = trimmed.slice(0, 10).split('-').map(Number);
+    const parsed = new Date(y, m - 1, d);
+    return isNaN(parsed.getTime()) ? null : parsed;
+  }
+
+  return null;
+}
+
+function isPaidLate(fechaPago: Date | null | undefined, fechaVto: Date | null | undefined): boolean {
+  if (!fechaPago || !fechaVto) return false;
+  const p = new Date(fechaPago.getFullYear(), fechaPago.getMonth(), fechaPago.getDate()).getTime();
+  const v = new Date(fechaVto.getFullYear(), fechaVto.getMonth(), fechaVto.getDate()).getTime();
+  return p > v;
+}
+
+export const GET = withRole(['ADMIN'])(async (request: NextRequest) => {
   try {
     const { searchParams } = new URL(request.url);
     const fechaInicio = searchParams.get('fechaInicio');
@@ -12,38 +40,43 @@ export async function GET(request: NextRequest) {
 
     const verifsRechazadas = await db.declaracionVerificar.findMany({
       where: { estado: 'RECHAZADA' },
-      select: { nro_registro: true, fecha_acto: true },
+      select: { nro_registro: true, anio: true, nro_escritura: true, codigo_dj: true, fecha_acto: true },
     });
 
-    const rechazadasKeys = new Set(
-      verifsRechazadas.map(v => `${v.nro_registro}-${v.fecha_acto}`)
+    const rechazadasFullKeys = new Set(
+      verifsRechazadas
+        .filter(v => v.nro_escritura > 0 && v.codigo_dj > 0)
+        .map(v => `${v.nro_registro}-${v.anio}-${v.nro_escritura}-${v.codigo_dj}`)
     );
 
     const todasLasDJs = await db.declaracionJurada.findMany({
       where: {
         fecha_acto: { gte: inicio, lte: fin },
       },
-      include: { escribano: true, registro: true },
+      include: { escribano: true, registro: true, detalles: true },
     });
 
     const djsPeriodo = todasLasDJs.filter(dj => {
-      const key = `${dj.registroId}-${dj.fecha_acto.toISOString().split('T')[0].split('-').reverse().join('/')}`;
-      return !rechazadasKeys.has(key);
+      const fullKey = `${dj.registroId}-${dj.anio}-${dj.numerodj}-${dj.codigodj}`;
+      return !rechazadasFullKeys.has(fullKey);
     });
 
-    const verifsPeriodo = await db.declaracionVerificar.findMany({
-      where: {
-        fecha_acto: {
-          gte: inicio.toISOString().split('T')[0].split('-').reverse().join('/'),
-          lte: fin.toISOString().split('T')[0].split('-').reverse().join('/'),
-        },
-      },
+    // fecha_acto en DeclaracionVerificar es String ("DD/MM/YYYY"): filtrar cronológicamente en memoria
+    const todasLasVerifs = await db.declaracionVerificar.findMany();
+    const verifsPeriodo = todasLasVerifs.filter(v => {
+      const fecha = parseFechaVerificacion(v.fecha_acto);
+      if (!fecha) return false;
+      return fecha >= inicio && fecha <= fin;
     });
 
     const totalRecaudado = djsPeriodo.reduce((s, d) => s + d.total, 0);
     const totalAporteColegio = djsPeriodo.reduce((s, d) => s + d.rubroB + d.rubroC + d.rubroD, 0);
-    const totalTeorico = djsPeriodo.reduce((s, d) => s + d.aranceltip, 0);
-    const gapFiscal = totalTeorico - totalRecaudado;
+    const totalArancelLiquidado = djsPeriodo.reduce((s, d) => s + d.aranceltip, 0);
+    const totalTeorico = djsPeriodo.reduce((s, d) => {
+      const calcDetalles = d.detalles.reduce((sd, det) => sd + det.arancelCalculado, 0);
+      return s + (d.detalles.length > 0 ? calcDetalles : d.aranceltip);
+    }, 0);
+    const gapFiscal = totalTeorico - totalArancelLiquidado;
 
     const escribanosActivos = await db.escribano.findMany({
       where: { estado: 'Activo' },
@@ -82,17 +115,19 @@ export async function GET(request: NextRequest) {
       ? (escribanosAlDia / escribanosActivos.length) * 100
       : 0;
 
-    const escribanosEnMora = escribanosActivos.filter(e => {
-      const totalEscribano = e.declaraciones.reduce((s, d) => s + d.rubroB + d.rubroC + d.rubroD, 0);
-      return totalEscribano < getMontoMinimo(e.categoria) * 0.5;
-    }).length;
+    // Índice de Mora: proporción de escribanos activos con al menos una DJ pagada fuera de término (fecha_pago > fecha_vto)
+    const escribanosEnMora = escribanosActivos.filter(e =>
+      e.declaraciones.some(d => isPaidLate(d.fecha_pago, d.fecha_vto))
+    ).length;
 
     const indiceMoraTemprana = escribanosActivos.length > 0
       ? (escribanosEnMora / escribanosActivos.length) * 100
       : 0;
 
     const totalVerifs = verifsPeriodo.length;
-    const aprobadasAuto = verifsPeriodo.filter(v => v.estado === 'APROBADA' && v.nivelRiesgo === 'VERDE').length;
+    const aprobadasAuto = verifsPeriodo.filter(
+      v => (v.estado === 'APROBADA' || v.estado === 'APROBADA_AUTO') && v.nivelRiesgo === 'VERDE'
+    ).length;
     const ratioSTP = totalVerifs > 0 ? (aprobadasAuto / totalVerifs) * 100 : 0;
 
     const verifsResueltas = verifsPeriodo.filter(v =>
@@ -178,6 +213,42 @@ export async function GET(request: NextRequest) {
       rechazada: verifsPeriodo.filter(v => v.estado === 'RECHAZADA').length,
     };
 
+    // KPI 6 (Cliente): Tasa de Calidad Declarativa por Escribano (% en VERDE al primer ingreso)
+    const calidadMap: Record<string, { nombre: string; cuit: string; total: number; enVerde: number }> = {};
+    for (const v of verifsPeriodo) {
+      const key = v.escribanoId || v.cuit_escribano || v.nombre_oficial;
+      if (!calidadMap[key]) {
+        calidadMap[key] = { nombre: v.nombre_oficial, cuit: v.cuit_escribano, total: 0, enVerde: 0 };
+      }
+      calidadMap[key].total++;
+      if (v.nivelRiesgo === 'VERDE') {
+        calidadMap[key].enVerde++;
+      }
+    }
+    const calidadPorEscribano = Object.values(calidadMap)
+      .map(item => ({
+        ...item,
+        tasaVerde: item.total > 0 ? Math.round((item.enVerde / item.total) * 1000) / 10 : 0,
+      }))
+      .sort((a, b) => a.tasaVerde - b.tasaVerde || b.total - a.total);
+    const tasaCalidadDeclarativa = totalVerifs > 0
+      ? Math.round((distribucionRiesgo.verde / totalVerifs) * 1000) / 10
+      : 0;
+
+    // KPI 9 (Procesos Internos): Tasa de Rechazo Efectivo vs. Corrección Asistida (en trámites observados resueltos)
+    const observadasResueltas = verifsPeriodo.filter(
+      v => (v.nivelRiesgo === 'ROJO' || v.nivelRiesgo === 'AMARILLO') && (v.estado === 'APROBADA' || v.estado === 'RECHAZADA')
+    );
+    const rechazadasEfectivas = observadasResueltas.filter(v => v.estado === 'RECHAZADA').length;
+    const corregidasAsistidas = observadasResueltas.filter(v => v.estado === 'APROBADA').length;
+    const totalObservadasResueltas = observadasResueltas.length;
+    const tasaRechazoEfectivo = totalObservadasResueltas > 0
+      ? Math.round((rechazadasEfectivas / totalObservadasResueltas) * 1000) / 10
+      : 0;
+    const tasaCorreccionAsistida = totalObservadasResueltas > 0
+      ? Math.round((corregidasAsistidas / totalObservadasResueltas) * 1000) / 10
+      : 0;
+
     return NextResponse.json({
       financiero: {
         totalRecaudado,
@@ -191,11 +262,21 @@ export async function GET(request: NextRequest) {
         escribanosEnMora,
         aporteMinimoMensual: configActiva ? configActiva.montoD : 50000,
       },
+      cliente: {
+        mttrMinutos: Math.round(mttrMinutos * 100) / 100,
+        tasaCalidadDeclarativa,
+        calidadPorEscribano,
+      },
       procesos: {
         totalVerificaciones: totalVerifs,
         ratioSTP,
         mttrMinutos: Math.round(mttrMinutos * 100) / 100,
         topOfensores,
+        tasaRechazoEfectivo,
+        tasaCorreccionAsistida,
+        rechazadasEfectivas,
+        corregidasAsistidas,
+        totalObservadasResueltas,
       },
       ia: {
         tasaFalsosPositivos: Math.round(tasaFalsosPositivos * 100) / 100,
@@ -216,4 +297,4 @@ export async function GET(request: NextRequest) {
       { status: 500 }
     );
   }
-}
+});

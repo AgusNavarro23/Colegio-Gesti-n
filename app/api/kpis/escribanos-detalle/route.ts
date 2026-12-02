@@ -1,7 +1,15 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/lib/db';
+import { withRole } from '@/lib/api-auth';
 
-export async function GET(request: NextRequest) {
+function isPaidLate(fechaPago: Date | null | undefined, fechaVto: Date | null | undefined): boolean {
+  if (!fechaPago || !fechaVto) return false;
+  const p = new Date(fechaPago.getFullYear(), fechaPago.getMonth(), fechaPago.getDate()).getTime();
+  const v = new Date(fechaVto.getFullYear(), fechaVto.getMonth(), fechaVto.getDate()).getTime();
+  return p > v;
+}
+
+export const GET = withRole(['ADMIN'])(async (request: NextRequest) => {
   try {
     const { searchParams } = new URL(request.url);
     const fechaInicio = searchParams.get('fechaInicio');
@@ -44,7 +52,8 @@ export async function GET(request: NextRequest) {
       const diferencia = totalAportado - montoMinimo;
       const porcentajeCumplimiento = montoMinimo > 0 ? (totalAportado / montoMinimo) * 100 : 0;
       const cumpleMinimo = totalAportado >= montoMinimo;
-      const enMora = totalAportado < montoMinimo * 0.5;
+      const djsFueraDeTerminoCount = e.declaraciones.filter(d => isPaidLate(d.fecha_pago, d.fecha_vto)).length;
+      const enMora = djsFueraDeTerminoCount > 0;
 
       return {
         id: e.id,
@@ -59,11 +68,14 @@ export async function GET(request: NextRequest) {
         porcentajeCumplimiento: Math.round(porcentajeCumplimiento * 100) / 100,
         cumpleMinimo,
         enMora,
+        djsFueraDeTerminoCount,
         declaraciones: e.declaraciones.map(d => ({
           id: d.id,
           numerodj: d.numerodj,
           fecha_acto: d.fecha_acto.toISOString().split('T')[0],
+          fecha_vto: d.fecha_vto.toISOString().split('T')[0],
           fecha_pago: d.fecha_pago ? d.fecha_pago.toISOString().split('T')[0] : null,
+          fueraDeTermino: isPaidLate(d.fecha_pago, d.fecha_vto),
           rubroA: d.rubroA,
           rubroB: d.rubroB,
           rubroC: d.rubroC,
@@ -94,4 +106,4 @@ export async function GET(request: NextRequest) {
       { status: 500 }
     );
   }
-}
+});

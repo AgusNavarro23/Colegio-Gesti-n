@@ -1,11 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/lib/db';
-import { getUserFromRequest } from '@/lib/get-user';
+import { requireAuth } from '@/lib/api-auth';
 import { signToken } from '@/lib/jwt';
 import { readFile } from 'fs/promises';
 import path from 'path';
+import { calcularHonorarioConRegla, calcularPorcentajeSobreTotal } from '@/lib/aranceles';
 
-const FASTAPI_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
+const FASTAPI_URL = process.env.API_INTERNAL_URL || process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
 
 const FERIADOS = ['01-01-2026', '17-02-2026', '03-03-2026', '24-03-2026', '02-04-2026', '10-04-2026', '01-05-2026', '25-05-2026', '20-06-2026', '09-07-2026', '20-07-2026', '17-08-2026', '12-10-2026', '10-11-2026', '08-12-2026', '25-12-2026'];
 
@@ -44,56 +45,6 @@ async function findArancelByDescripcion(descripcion: string) {
   return bestScore >= 0.3 ? bestMatch : null;
 }
 
-function seleccionarRegla(arancel: any, monto: number, cantidadActos: number) {
-  const reglas = arancel.reglas || [];
-  if (reglas.length === 0) return null;
-  if (monto === 0) {
-    const r = reglas.find((r: any) => r.tipo === 'EXENTO');
-    if (r) return r;
-  }
-  if (cantidadActos > 1) {
-    const r = reglas.find((r: any) => r.tipo === 'COMBINADO');
-    if (r) return r;
-  }
-  const r = reglas.find((r: any) => r.tipo === 'INDIVIDUAL');
-  return r || null;
-}
-
-function calcularHonorarioConRegla(monto: number, arancel: any, cantidadActos: number): number {
-  const regla = seleccionarRegla(arancel, monto, cantidadActos);
-  const params = regla || arancel;
-  const minimo = params.minimo || 0;
-  const maximo = params.maximo || 0;
-  const porcentaje1 = params.porcentaje1 || 0;
-  const porcentaje2 = params.porcentaje2 || 0;
-  const porcentaje3 = params.porcentaje3 || 0;
-  const tc = params.tipoCalculo || 'NORMAL';
-
-  if (tc === 'PORCENTAJE_SOBRE_TOTAL') return 0;
-
-  let honorario = 0;
-  if (maximo > 0 && monto > maximo && porcentaje2 > 0) {
-    const base = porcentaje1 > 0 ? maximo * (porcentaje1 / 100) : minimo;
-    const excedente = monto - maximo;
-    const extra = porcentaje2 > 0 ? excedente * (porcentaje2 / 100) : 0;
-    honorario = base + extra;
-  } else {
-    honorario = porcentaje1 > 0 ? monto * (porcentaje1 / 100) : 0;
-  }
-  if (minimo > 0 && honorario < minimo) honorario = minimo;
-  if (porcentaje3 > 0) honorario += (porcentaje3 / 100) * honorario;
-  return Math.round(honorario * 100) / 100;
-}
-
-function calcularPorcentajeSobreTotal(arancel: any, monto: number, subtotalNormal: number, cantidadActos: number): number {
-  const regla = seleccionarRegla(arancel, monto, cantidadActos);
-  const params = regla || arancel;
-  const tc = params.tipoCalculo || 'NORMAL';
-  if (tc !== 'PORCENTAJE_SOBRE_TOTAL') return 0;
-  const porcentaje3 = params.porcentaje3 || 0;
-  return subtotalNormal * (porcentaje3 / 100);
-}
-
 async function getNextNumeroDJ(registroId: string, anio: number): Promise<string> {
   const existing = await db.declaracionJurada.findMany({ where: { registroId, anio }, orderBy: { numerodj: 'asc' }, select: { numerodj: true } });
   const nums = existing.map(e => parseInt(e.numerodj, 10)).filter(n => !isNaN(n));
@@ -104,8 +55,10 @@ export async function POST(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
+  const auth = requireAuth(request, ['ADMIN', 'EMPLOYEE']);
+  if ('error' in auth) return auth.error;
   try {
-    const user = getUserFromRequest(request);
+    const user = auth.user;
     const { id } = await params;
     const body = await request.json().catch(() => ({}));
     const fecha_pago = body.fecha_pago || null;
@@ -144,7 +97,31 @@ export async function POST(
       return NextResponse.json({ error: 'Error en FastAPI', detail: errText }, { status: 502 });
     }
 
-    const fastapiData = await fastapiRes.json();
+    let fastapiData = await fastapiRes.json();
+
+    if ((fastapiRes.status === 202 || fastapiData.status === 'processing') && fastapiData.task_id) {
+      for (let attempt = 0; attempt < 60; attempt++) {
+        await new Promise((r) => setTimeout(r, 400));
+        const pollRes = await fetch(`${FASTAPI_URL}/api/estado/${fastapiData.task_id}`, {
+          headers: { Authorization: `Bearer ${serviceToken}` },
+        });
+        if (!pollRes.ok) {
+          return NextResponse.json({ error: 'Error consultando estado en FastAPI' }, { status: 502 });
+        }
+        fastapiData = await pollRes.json();
+        if (fastapiData.status === 'success' || fastapiData.status === 'error') {
+          break;
+        }
+      }
+    }
+
+    if (fastapiData.status === 'error') {
+      return NextResponse.json(
+        { error: fastapiData.mensaje || 'Error al procesar PDF', detail: fastapiData.archivos_omitidos },
+        { status: 422 }
+      );
+    }
+
     const item = fastapiData.data?.[0];
     if (!item) {
       return NextResponse.json({ error: 'FastAPI no devolvio datos' }, { status: 502 });
@@ -160,6 +137,7 @@ export async function POST(
         nombre_oficial: String(item.nombre_oficial || verificacion.nombre_oficial),
         fecha_acto: String(item.fecha_acto || verificacion.fecha_acto),
         fecha_vto: item.fecha_vto || verificacion.fecha_vto,
+        fecha_pago: fecha_pago || verificacion.fecha_pago || null,
         nro_escritura: parseInt(String(item.nro_escritura || verificacion.nro_escritura), 10),
         codigo_dj: parseInt(String(item.codigo_dj || verificacion.codigo_dj), 10),
         arancel_tip: parseFloat(String(item.arancel_tip || verificacion.arancel_tip)),

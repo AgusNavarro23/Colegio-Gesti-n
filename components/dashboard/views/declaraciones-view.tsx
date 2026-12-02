@@ -15,6 +15,7 @@ import { Search, Plus, Minus, Trash2, Loader2, RefreshCcw, User, CheckCircle2, X
 import { Label } from '@/components/ui/label';
 import { feriados } from '@/lib/feriados';
 import { totalLiquidacion } from '@/lib/utils';
+import { calcularHonorarioConRegla, calcularPorcentajeSobreTotal } from '@/lib/aranceles';
 import * as XLSX from 'xlsx';
 
 const addBusinessDays = (startDate: Date, daysToAdd: number) => {
@@ -52,71 +53,14 @@ const formatDateForInput = (isoString: string) => {
   return new Date(isoString).toISOString().split('T')[0];
 };
 
-const seleccionarRegla = (arancel: any, monto: number, cantidadActos: number) => {
-  const reglas = arancel?.reglas || [];
-  if (reglas.length === 0) return null;
-
-  if (monto === 0) {
-    const r = reglas.find((r: any) => r.tipo === 'EXENTO');
-    if (r) return r;
-  }
-  if (cantidadActos > 1) {
-    const r = reglas.find((r: any) => r.tipo === 'COMBINADO');
-    if (r) return r;
-  }
-  const r = reglas.find((r: any) => r.tipo === 'INDIVIDUAL');
-  return r || null;
-};
-
-const calcularHonorario = (monto: number, arancel: any, cantidadAdicionales: number = 0, cantidadActos: number = 1) => {
-  if (!arancel) return 0;
-
-  const regla = seleccionarRegla(arancel, monto, cantidadActos);
-  const params = regla || arancel;
-  const tc = params.tipoCalculo || 'NORMAL';
-
-  if (tc === 'PORCENTAJE_SOBRE_TOTAL') return 0;
-
-  let honorario = 0;
-
-  if (params.maximo && monto > params.maximo && params.porcentaje2) {
-    const baseFija = params.porcentaje1 
-      ? (params.maximo * (params.porcentaje1 / 100)) 
-      : (params.minimo || 0);
-    const excedente = monto - params.maximo;
-    const calculoExcedente = params.porcentaje2 ? (excedente * (params.porcentaje2 / 100)) : 0;
-    honorario = baseFija + calculoExcedente;
-  } else {
-    honorario = params.porcentaje1 ? monto * (params.porcentaje1 / 100) : 0;
-  }
-
-  if (params.minimo && honorario < params.minimo) {
-    honorario = params.minimo;
-  }
-
-  if (cantidadAdicionales > 0) {
-    honorario += (params.adicional || 0) * cantidadAdicionales;
-  }
-
-  if (params.porcentaje3) {
-    honorario += (params.porcentaje3 / 100) * honorario;
-  }
-
-  return Math.round(honorario * 100) / 100;
-};
+const calcularHonorario = (monto: number, arancel: any, cantidadAdicionales: number = 0, cantidadActos: number = 1) =>
+  calcularHonorarioConRegla(monto, arancel, cantidadActos, cantidadAdicionales);
 
 const calcularTotalConPorcentaje = (detalles: any[], subtotalNormal: number) => {
   let total = subtotalNormal;
   for (const d of detalles) {
-    const regla = d.arancel?.reglas?.find((r: any) => {
-      if (d.monto === 0) return r.tipo === 'EXENTO';
-      if (detalles.length > 1) return r.tipo === 'COMBINADO';
-      return r.tipo === 'INDIVIDUAL';
-    });
-    const params = regla || d.arancel;
-    if (params?.tipoCalculo === 'PORCENTAJE_SOBRE_TOTAL') {
-      const porcentaje3 = params.porcentaje3 || 0;
-      const honorario = subtotalNormal * (porcentaje3 / 100);
+    const honorario = calcularPorcentajeSobreTotal(d.arancel, d.monto, subtotalNormal, detalles.length);
+    if (honorario > 0) {
       d.arancelCalculado = honorario;
       total += honorario;
     }

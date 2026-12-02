@@ -2,18 +2,18 @@ import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/lib/db';
 import { hash } from 'bcryptjs';
 import { z } from 'zod';
+import { signToken } from '@/lib/jwt';
 
 const registerSchema = z.object({
   email: z.string().email('Email inválido'),
   password: z.string().min(6, 'La contraseña debe tener al menos 6 caracteres'),
   name: z.string().min(1, 'El nombre es requerido'),
-  role: z.enum(['ADMIN', 'EMPLOYEE', 'CLIENT']).default('CLIENT'),
 });
 
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
-    const { email, password, name, role } = registerSchema.parse(body);
+    const { email, password, name } = registerSchema.parse(body);
 
     // Verificar si el email ya existe
     const existingUser = await db.user.findUnique({
@@ -30,24 +30,21 @@ export async function POST(request: NextRequest) {
     // Hash de la contraseña
     const hashedPassword = await hash(password, 10);
 
-    // Crear usuario
+    // Registro público siempre asigna rol CLIENT para evitar escalamiento de privilegios
     const user = await db.user.create({
       data: {
         email,
         password: hashedPassword,
         name,
-        role,
+        role: 'CLIENT',
       },
     });
 
-    // Crear token
-    const token = Buffer.from(
-      JSON.stringify({
-        userId: user.id,
-        email: user.email,
-        role: user.role,
-      })
-    ).toString('base64');
+    const token = signToken({
+      userId: user.id,
+      email: user.email,
+      role: user.role,
+    });
 
     const response = NextResponse.json({
       user: {

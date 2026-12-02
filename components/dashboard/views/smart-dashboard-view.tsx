@@ -182,38 +182,61 @@ export const DashboardInteligenteView = ({ onUploaded, onCloseProgress }: Dashbo
         }
       }
 
-      // Stage 1b: Upload to FastAPI for processing
+      // Stage 1b: Upload to FastAPI for async processing (202 Accepted + polling)
+      const FASTAPI_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000"
       const token = useAuthStore.getState().token
       const formData = new FormData()
       files.forEach(file => formData.append("archivos", file))
 
-      const resFastAPI = await fetch("http://localhost:8000/api/procesar-batch", {
+      const resFastAPI = await fetch(`${FASTAPI_URL}/api/procesar-batch`, {
         method: "POST",
         headers: { Authorization: `Bearer ${token}` },
         body: formData
       })
 
       if (!resFastAPI.ok) {
-        const errorData = await resFastAPI.json()
-        throw new Error(errorData.detail || 'Error en el procesamiento')
+        const errorData = await resFastAPI.json().catch(() => ({}))
+        throw new Error(errorData.detail || errorData.error || 'Error en el procesamiento')
       }
 
-      const dataFastAPI = await resFastAPI.json()
+      let dataFastAPI = await resFastAPI.json()
+
+      updateStage(0, 'completed')
+      updateStage(1, 'in-progress')
+
+      // Si FastAPI devolvió 202 Accepted (procesamiento en background), hacer polling a /api/estado/{task_id}
+      if ((resFastAPI.status === 202 || dataFastAPI.status === 'processing') && dataFastAPI.task_id) {
+        const maxAttempts = 180
+        for (let attempt = 0; attempt < maxAttempts; attempt++) {
+          await new Promise(resolve => setTimeout(resolve, 600))
+          const pollRes = await fetch(`${FASTAPI_URL}/api/estado/${dataFastAPI.task_id}`, {
+            headers: { Authorization: `Bearer ${token}` },
+          })
+          if (!pollRes.ok) {
+            throw new Error('Error consultando estado del procesamiento')
+          }
+          dataFastAPI = await pollRes.json()
+          if (dataFastAPI.status === 'success' || dataFastAPI.status === 'error') {
+            break
+          }
+        }
+      }
+
+      if (dataFastAPI.status === 'processing') {
+        throw new Error('El procesamiento excedió el tiempo de espera')
+      }
+
+      if (dataFastAPI.status === 'error') {
+        const omitidos = (dataFastAPI.archivos_omitidos || [])
+          .map((o: any) => `${o.archivo}: ${o.motivo}`)
+          .join('\n')
+        throw new Error(omitidos ? `${dataFastAPI.mensaje}\n${omitidos}` : (dataFastAPI.mensaje || 'Error al procesar PDFs'))
+      }
 
       if (dataFastAPI.status === "success") {
-        // Stage 1 complete, Stage 2 in progress
-        updateStage(0, 'completed')
-        updateStage(1, 'in-progress')
-
-        // Simulate extraction time for visual feedback
-        await new Promise(resolve => setTimeout(resolve, 500))
-
         // Stage 2 complete, Stage 3 in progress
         updateStage(1, 'completed')
         updateStage(2, 'in-progress')
-
-        // Validation is instant (done by FastAPI)
-        await new Promise(resolve => setTimeout(resolve, 300))
 
         // Stage 3 complete, Stage 4 in progress
         updateStage(2, 'completed')
@@ -249,16 +272,26 @@ export const DashboardInteligenteView = ({ onUploaded, onCloseProgress }: Dashbo
 
         const autoAprobadas = dataFastAPI.data.filter((r: any) => r.estado === 'APROBADA_AUTO').length
         const pendientes = dataFastAPI.data.filter((r: any) => r.estado === 'PENDIENTE_REVISION').length
+        const omitidosCount = (dataFastAPI.archivos_omitidos || []).length
 
         // Update stages to show summary
         setStages(prev => [
           ...prev,
           {
-            label: `${dataFastAPI.total_procesados} procesados | ${autoAprobadas} auto-aprobadas | ${pendientes} pendientes`,
+            label: `${dataFastAPI.total_procesados} procesados | ${autoAprobadas} auto-aprobadas | ${pendientes} pendientes${omitidosCount > 0 ? ` | ${omitidosCount} omitidos` : ''}`,
             status: 'completed'
           }
         ])
         setCurrentStage(4)
+
+        if (omitidosCount > 0) {
+          Swal.fire({
+            icon: 'warning',
+            title: 'Archivos omitidos en el lote',
+            html: `<ul class="text-left text-sm space-y-1">${dataFastAPI.archivos_omitidos.map((o: any) => `<li><strong>${o.archivo}:</strong> ${o.motivo}</li>`).join('')}</ul>`,
+            confirmButtonText: 'Entendido',
+          })
+        }
       }
     } catch (error) {
       setStages(prev => prev.map(s => ({

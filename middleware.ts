@@ -7,14 +7,41 @@ interface JWTPayload {
   exp?: number;
 }
 
-function decodeJWT(token: string): JWTPayload | null {
+const JWT_SECRET = process.env.JWT_SECRET || 'notaria-digital-secret-key-change-in-production';
+
+function base64UrlToBytes(input: string): Uint8Array {
+  const normalized = input.replace(/-/g, '+').replace(/_/g, '/');
+  const padded = normalized + '='.repeat((4 - (normalized.length % 4)) % 4);
+  const binary = atob(padded);
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i++) {
+    bytes[i] = binary.charCodeAt(i);
+  }
+  return bytes;
+}
+
+async function verifyJWT(token: string): Promise<JWTPayload | null> {
   try {
     const parts = token.split('.');
     if (parts.length !== 3) return null;
 
-    const payload = parts[1];
-    const decoded = Buffer.from(payload, 'base64url').toString('utf8');
-    const parsed = JSON.parse(decoded) as JWTPayload;
+    const [headerB64, payloadB64, signatureB64] = parts;
+    const encoder = new TextEncoder();
+    const key = await crypto.subtle.importKey(
+      'raw',
+      encoder.encode(JWT_SECRET),
+      { name: 'HMAC', hash: 'SHA-256' },
+      false,
+      ['verify']
+    );
+
+    const data = encoder.encode(`${headerB64}.${payloadB64}`);
+    const signature = base64UrlToBytes(signatureB64);
+    const valid = await crypto.subtle.verify('HMAC', key, signature.buffer as ArrayBuffer, data);
+    if (!valid) return null;
+
+    const payloadJson = new TextDecoder().decode(base64UrlToBytes(payloadB64));
+    const parsed = JSON.parse(payloadJson) as JWTPayload;
 
     if (parsed.exp && Date.now() >= parsed.exp * 1000) {
       return null;
@@ -33,7 +60,7 @@ function denyToHome(request: NextRequest) {
   return NextResponse.redirect(url);
 }
 
-export function middleware(request: NextRequest) {
+export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
   const isAdminRoute = pathname.startsWith('/admin');
@@ -49,7 +76,7 @@ export function middleware(request: NextRequest) {
     return denyToHome(request);
   }
 
-  const payload = decodeJWT(token);
+  const payload = await verifyJWT(token);
 
   if (!payload?.role) {
     return denyToHome(request);

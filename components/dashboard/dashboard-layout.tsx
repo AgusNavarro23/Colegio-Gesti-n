@@ -47,12 +47,15 @@ export function DashboardLayout({ children, role, title }: DashboardLayoutProps)
 
   const adminMenu = [
     { icon: Monitor, label: 'Tablero Comando', href: '/admin/comando' },
+    { icon: AlertTriangle, label: 'Auditoria', href: '/admin/auditoria' },
     { icon: DollarSign, label: 'Control de Aportes', href: '/admin/aportes' },
+    { icon: BookOpen, label: 'Aporte Anual', href: '/admin/aporte-anual' },
     { icon: Settings, label: 'Config. Aportes', href: '/admin/config-aportes' },
     { icon: LayoutDashboard, label: 'Usuarios', href: '/admin' },
     { icon: Users, label: 'Escribanos', href: '/admin/escribanos' },
     { icon: BookOpen, label: 'Registros', href: '/admin/registros' },
     { icon: DollarSign, label: 'Aranceles', href: '/admin/aranceles' },
+    { icon: BookOpen, label: 'Declaraciones', href: '/admin/declaraciones' },
     { icon: BarChart3, label: 'Informes', href: '/admin/informes' },
   ];
 
@@ -62,6 +65,7 @@ export function DashboardLayout({ children, role, title }: DashboardLayoutProps)
     { icon: BookOpen, label: 'Registros', href: '/employee/registros' },
     { icon: DollarSign, label: 'Aranceles', href: '/employee/aranceles' },
     { icon: BookOpen, label: 'Declaraciones', href: '/employee/declaraciones' },
+    { icon: DollarSign, label: 'Aporte Anual', href: '/employee/aporte-anual' },
   ];
 
   const menuItems = role === 'ADMIN' ? adminMenu : employeeMenu;
